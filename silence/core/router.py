@@ -8,6 +8,13 @@ from typing import TYPE_CHECKING, Any
 
 from sentence_transformers import SentenceTransformer
 
+from silence.core.generators import (
+    GenerationResult,
+    L0DeterministicGenerator,
+    L1TemplateGenerator,
+    L2LLMGenerator,
+)
+
 if TYPE_CHECKING:
     import numpy as np
 
@@ -69,6 +76,9 @@ class Router:
         embedding_model_name: str = "all-MiniLM-L6-v2",
         l0_threshold: float = 0.8,
         l1_threshold: float = 0.6,
+        enable_l0: bool = True,
+        enable_l1: bool = True,
+        enable_l2: bool = False,  # L2 disabled by default (requires model download)
     ) -> None:
         """
         Initialize the Router.
@@ -77,11 +87,19 @@ class Router:
             embedding_model_name: Name of the sentence transformer model
             l0_threshold: Confidence threshold for L0 (deterministic)
             l1_threshold: Confidence threshold for L1 (template)
+            enable_l0: Whether to enable L0 generator
+            enable_l1: Whether to enable L1 generator
+            enable_l2: Whether to enable L2 LLM generator (requires model download)
         """
         self.embedding_model = SentenceTransformer(embedding_model_name)
         self.confidence_scorer = ConfidenceScorer(self.embedding_model)
         self.l0_threshold = l0_threshold
         self.l1_threshold = l1_threshold
+
+        # Initialize generators
+        self.l0_generator = L0DeterministicGenerator() if enable_l0 else None
+        self.l1_generator = L1TemplateGenerator() if enable_l1 else None
+        self.l2_generator = L2LLMGenerator() if enable_l2 else None
 
     def route(self, query: str, context: dict[str, Any] | None = None) -> RoutingDecision:
         """
@@ -118,6 +136,43 @@ class Router:
                 reasoning="Low confidence - escalating to LLM layer",
                 metadata={"query_length": len(query)},
             )
+
+    def generate(self, query: str, context: dict[str, Any] | None = None) -> GenerationResult:
+        """
+        Route query and generate response using appropriate level.
+
+        This is the main entry point that combines routing + generation.
+
+        Args:
+            query: Input query string
+            context: Optional context information
+
+        Returns:
+            GenerationResult from the selected generator
+        """
+        # Try L0 first if enabled
+        if self.l0_generator and self.l0_generator.is_available():
+            result = self.l0_generator.generate(query, context)
+            if result.confidence >= self.l0_threshold:
+                return result
+
+        # Try L1 if L0 failed or not confident enough
+        if self.l1_generator and self.l1_generator.is_available():
+            result = self.l1_generator.generate(query, context)
+            if result.confidence >= self.l1_threshold:
+                return result
+
+        # Fallback to L2 if enabled
+        if self.l2_generator and self.l2_generator.is_available():
+            return self.l2_generator.generate(query, context)
+
+        # No generator available - return empty result
+        return GenerationResult(
+            output="No generator available for this query.",
+            confidence=0.0,
+            latency_ms=0.0,
+            metadata={"error": "no_available_generator"},
+        )
 
     def update_thresholds(self, l0_threshold: float, l1_threshold: float) -> None:
         """
