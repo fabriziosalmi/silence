@@ -1,15 +1,23 @@
 """Learning and distillation subsystem."""
 
+from silence.learning.distillation_engine import (
+    DistillationEngine,
+    DistillationResult,
+    TrainingExample,
+)
 from silence.learning.loop import FeedbackType, GenerationLevel, LearningLoop, QueryLog, UserFeedback
 from silence.learning.pattern_extractor import FrequentPattern, PatternExtractor, QueryPattern
 
 __all__ = [
-    "LearningLoop",
-    "QueryLog",
-    "UserFeedback",
+    "DistillationEngine",
+    "DistillationResult",
     "FeedbackType",
-    "GenerationLevel",
-    "PatternExtractor",
-    "QueryPattern",
     "FrequentPattern",
+    "GenerationLevel",
+    "LearningLoop",
+    "PatternExtractor",
+    "QueryLog",
+    "QueryPattern",
+    "TrainingExample",
+    "UserFeedback",
 ]
