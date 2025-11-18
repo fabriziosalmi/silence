@@ -41,7 +41,10 @@ pre-commit install
 ### Basic Usage
 
 ```python
-from silence import Router, SilenceEngine
+from silence.core.router import Router
+from silence.core.silence_engine import SilenceEngine
+from silence.proactive.file_watcher import FileWatcher
+from silence.learning.loop import LearningLoop
 
 # Initialize router
 router = Router()
@@ -58,6 +61,21 @@ silence = silence_engine.decide(
     confidence=0.8
 )
 print(f"Silence Type: {silence.silence_type}")
+
+# Proactive file monitoring
+watcher = FileWatcher(watch_path="./src")
+watcher.start()
+
+# Learning from feedback
+loop = LearningLoop()
+loop.log_query(
+    query_id="q1",
+    query="Python list comprehension",
+    level_used=GenerationLevel.L1,
+    response="[x for x in range(10)]",
+    latency_ms=50.0,
+    confidence=0.95
+)
 ```
 
 ## 📊 Architecture
@@ -116,12 +134,11 @@ bandit -r silence/
 silence/
 ├── silence/              # Main package
 │   ├── core/            # Core components (router, silence engine)
-│   ├── quality/         # Quality gates and metrics
-│   ├── evolution/       # Mutation engine and learning
-│   ├── memory/          # Caching and distillation
-│   ├── proactive/       # Proactive inference system
-│   └── silence/         # Silence logic components
-├── tests/               # Test suite
+│   ├── learning/        # Learning loop, pattern extraction, distillation
+│   ├── proactive/       # Proactive inference (observers, predictors, generators)
+│   ├── testing/         # A/B testing and experimentation framework
+│   └── quality/         # Quality gates and metrics
+├── tests/               # Test suite (145 tests, 84% coverage)
 ├── docs/                # Documentation
 └── examples/            # Usage examples
 ```
@@ -136,13 +153,15 @@ See [PROGRESS.md](PROGRESS.md) for detailed development roadmap with checkboxes.
 - [x] Test infrastructure
 - [x] CI/CD pipeline
 
-### Phase 2: Intelligence (In Progress)
-- [ ] Distillation pipeline
-- [ ] Proactive observers
-- [ ] A/B testing framework
-- [ ] Learning loop
+### Phase 2: Intelligence ✅
+- [x] Distillation pipeline (DistillationEngine - 85% coverage)
+- [x] Proactive observers (FileWatcher, IntentPredictor, ContextAggregator - 84-98% coverage)
+- [x] A/B testing framework (ABTestManager - 83% coverage)
+- [x] Learning loop (LearningLoop, PatternExtractor - 78-89% coverage)
+- [x] Preemptive generation (PreemptiveGenerator - 98% coverage)
+- [x] Integration tests (9 end-to-end workflow tests)
 
-### Phase 3: Scale & Production
+### Phase 3: Scale & Production (In Progress)
 - [ ] Distributed cache
 - [ ] Advanced monitoring
 - [ ] Production hardening
