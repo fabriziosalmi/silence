@@ -14,7 +14,7 @@ __all__ = [
 ]
 
 
-def __getattr__(name: str):
+def __getattr__(name: str) -> type:
     """Lazy loading of heavy modules."""
     if name == "Router":
         from silence.core.router import Router

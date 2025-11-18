@@ -86,7 +86,10 @@ class SilenceEngine:
                 silence_type=SilenceType.NO,
                 confidence=confidence,
                 reasoning="High risk detected - blocking request",
-                suggested_actions=["Review query for safety concerns", "Request explicit confirmation"],
+                suggested_actions=[
+                    "Review query for safety concerns",
+                    "Request explicit confirmation",
+                ],
                 metadata={"risk_score": risk_score},
             )
 

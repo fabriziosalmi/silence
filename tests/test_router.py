@@ -1,7 +1,8 @@
 """Tests for the Router component."""
 
+from unittest.mock import patch
+
 import pytest
-from unittest.mock import Mock, patch
 
 from silence.core.router import GenerationLevel, Router
 

@@ -46,9 +46,8 @@ class ConfidenceScorer:
         Returns:
             Confidence score between 0 and 1
         """
-        query_embedding = self.embedding_model.encode(query, convert_to_numpy=True)
-
-        # TODO: Implement actual confidence scoring logic
+        # TODO: Implement actual confidence scoring logic using embeddings
+        # query_embedding = self.embedding_model.encode(query, convert_to_numpy=True)
         # For now, return a placeholder based on query length
         base_confidence = min(len(query) / 100.0, 1.0)
 
