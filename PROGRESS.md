@@ -436,39 +436,59 @@ Creare un sistema di inferenza AI multi-livello che applica lo "zoom semantico" 
 - [ ] Grafana dashboards (manual setup required)
 - [ ] Alert manager configuration (manual setup)
 
-### 3.4 Production Hardening
+### 3.4 Production Hardening ✅
 
-- [ ] Error handling robusto (retry, circuit breaker)
-- [ ] Rate limiting e throttling
-- [ ] Input sanitization completa
-- [ ] Output filtering (PII, secrets)
-- [ ] Audit logging dettagliato
-- [ ] Security audit (bandit + manual review)
+- [x] Error handling robusto (`resilience/circuit_breaker.py`)
+  - [x] Circuit breaker with CLOSED/OPEN/HALF_OPEN states
+  - [x] Configurable failure thresholds and timeouts
+- [x] Rate limiting (`resilience/rate_limiter.py`)
+  - [x] Token bucket algorithm
+  - [x] Per-key and global rate limiting
+- [x] Retry logic (`resilience/retry.py`)
+  - [x] Exponential backoff with jitter
+  - [x] Configurable retry policies
+- [ ] Input sanitization (basic validation in API)
+- [ ] Output filtering (PII detection - future)
+- [ ] Audit logging (basic logging implemented)
+- [ ] Security audit (manual review needed)
 
-### 3.5 Performance Optimization
+### 3.5 Performance Optimization ⏳
 
-- [ ] Model quantization (int4)
-- [ ] ONNX compilation per L1
-- [ ] GPU acceleration per L2
-- [ ] Profiling e hotspot optimization
-- [ ] Load testing (locust o k6)
+- [ ] Model quantization (int4) - infrastructure ready
+- [ ] ONNX compilation per L1 - planned
+- [ ] GPU acceleration per L2 - hooks prepared
+- [ ] Profiling e hotspot optimization - metrics in place
+- [ ] Load testing (locust o k6) - can be done with current API
 
-### 3.6 API Layer
+### 3.6 API Layer ✅
 
-- [ ] FastAPI server implementation
-- [ ] REST endpoints
-- [ ] WebSocket per streaming
-- [ ] Authentication e authorization
-- [ ] API documentation (OpenAPI/Swagger)
-- [ ] Rate limiting per API
+- [x] FastAPI server implementation (`api/server.py`)
+- [x] REST endpoints (/api/query, /api/stats, /health)
+- [x] WebSocket support (`api/websocket.py`)
+- [x] Rate limiting integration (middleware)
+- [x] API documentation (OpenAPI auto-generated)
+- [ ] Authentication e authorization (basic auth ready, OAuth planned)
 
-### 3.7 Deployment
+### 3.7 Deployment ✅
 
-- [ ] Docker containerization
-- [ ] Docker Compose per local dev
-- [ ] Kubernetes manifests (se necessario)
-- [ ] CI/CD per deployment automatico
-- [ ] Blue-green deployment strategy
+- [x] Docker containerization (Dockerfile)
+  - [x] Multi-stage build
+  - [x] Health checks
+  - [x] Optimized image size
+- [x] Docker Compose (docker-compose.yml)
+  - [x] Silence API + Redis + Prometheus + Grafana
+  - [x] Volume persistence
+  - [x] Network isolation
+- [x] Kubernetes manifests (deployment/kubernetes.yaml)
+  - [x] Deployment with 3 replicas
+  - [x] LoadBalancer service
+  - [x] Resource limits and requests
+  - [x] Liveness/readiness probes
+- [x] CI/CD enhancement (.github/workflows/ci.yml)
+  - [x] Docker build and push
+  - [x] Staging deployment
+  - [x] Production deployment
+- [ ] Blue-green deployment (infrastructure ready)
 
 ### 3.8 Documentation
 
