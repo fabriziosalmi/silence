@@ -4,10 +4,12 @@ Router component - decides which generation level (L0/L1/L2) to use for each que
 
 from dataclasses import dataclass
 from enum import Enum
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
-import numpy as np
 from sentence_transformers import SentenceTransformer
+
+if TYPE_CHECKING:
+    import numpy as np
 
 
 class GenerationLevel(Enum):

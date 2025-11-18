@@ -18,6 +18,7 @@ from silence.proactive.preemptive_generator import PreemptiveGenerator
 from silence.testing.ab_manager import ABTestManager, VariantType
 
 
+@pytest.mark.integration
 class TestProactiveSystemIntegration:
     """Integration tests for proactive system components."""
 
@@ -109,7 +110,7 @@ class TestProactiveSystemIntegration:
             assert "Generated" in cached.response
             assert len(responses) > 0
 
-
+@pytest.mark.integration
 class TestLearningSystemIntegration:
     """Integration tests for learning system components."""
 
@@ -193,6 +194,7 @@ class TestLearningSystemIntegration:
         assert result.accuracy > 0.0
 
 
+@pytest.mark.integration
 class TestABTestingIntegration:
     """Integration tests for A/B testing with other systems."""
 
@@ -258,6 +260,7 @@ class TestABTestingIntegration:
         assert metrics["count"] >= 10
 
 
+@pytest.mark.integration
 class TestEndToEndIntegration:
     """End-to-end integration tests."""
 
