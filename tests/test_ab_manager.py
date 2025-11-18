@@ -193,13 +193,13 @@ class TestABTestManager:
         """Test experiment analysis with latency metric."""
         manager.create_experiment("exp1", sample_variants)
 
-        # Control: higher latency
+        # Control: higher latency with slight variance
         for i in range(15):
-            manager.record_result("exp1", "control", GenerationLevel.L1, 100.0, 0.9, True)
+            manager.record_result("exp1", "control", GenerationLevel.L1, 100.0 + i * 0.5, 0.9, True)
 
-        # L0 boost: lower latency (better)
+        # L0 boost: lower latency (better) with slight variance
         for i in range(15):
-            manager.record_result("exp1", "l0_boost", GenerationLevel.L0, 50.0, 0.9, True)
+            manager.record_result("exp1", "l0_boost", GenerationLevel.L0, 50.0 + i * 0.3, 0.9, True)
 
         result = manager.analyze_experiment("exp1", metric="latency")
 
@@ -236,10 +236,10 @@ class TestABTestManager:
         """Test analysis when variants perform similarly."""
         manager.create_experiment("exp1", sample_variants)
 
-        # Both variants: similar performance
+        # Both variants: similar performance with slight variance
         for i in range(15):
-            manager.record_result("exp1", "control", GenerationLevel.L1, 100.0, 0.9, True)
-            manager.record_result("exp1", "l0_boost", GenerationLevel.L1, 102.0, 0.9, True)
+            manager.record_result("exp1", "control", GenerationLevel.L1, 100.0 + i * 0.2, 0.9, True)
+            manager.record_result("exp1", "l0_boost", GenerationLevel.L1, 102.0 + i * 0.2, 0.9, True)
 
         result = manager.analyze_experiment("exp1", metric="latency", significance_level=0.05)
 
@@ -286,10 +286,10 @@ class TestABTestManager:
         """Test experiment result structure."""
         manager.create_experiment("exp1", sample_variants)
 
-        # Record sufficient samples
+        # Record sufficient samples with slight variance
         for i in range(15):
-            manager.record_result("exp1", "control", GenerationLevel.L1, 100.0, 0.9, True)
-            manager.record_result("exp1", "l0_boost", GenerationLevel.L0, 50.0, 0.9, True)
+            manager.record_result("exp1", "control", GenerationLevel.L1, 100.0 + i * 0.4, 0.9, True)
+            manager.record_result("exp1", "l0_boost", GenerationLevel.L0, 50.0 + i * 0.25, 0.9, True)
 
         result = manager.analyze_experiment("exp1")
 
