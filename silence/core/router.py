@@ -4,7 +4,9 @@ Router component - decides which generation level (L0/L1/L2) to use for each que
 
 from dataclasses import dataclass
 from enum import Enum
-from typing import TYPE_CHECKING, Any
+import math
+import zlib
+from typing import TYPE_CHECKING, Any, Optional
 
 from sentence_transformers import SentenceTransformer
 
@@ -14,6 +16,7 @@ from silence.core.generators import (
     L1TemplateGenerator,
     L2LLMGenerator,
 )
+from silence.core.perplexity import PerplexityGuard
 
 if TYPE_CHECKING:
     import numpy as np
@@ -25,6 +28,7 @@ class GenerationLevel(Enum):
     L0_DETERMINISTIC = "l0_deterministic"
     L1_TEMPLATE = "l1_template"
     L2_LLM = "l2_llm"
+    SILENCED = "silenced"
 
 
 @dataclass
@@ -100,8 +104,30 @@ class Router:
         self.l0_generator = L0DeterministicGenerator() if enable_l0 else None
         self.l1_generator = L1TemplateGenerator() if enable_l1 else None
         self.l2_generator = L2LLMGenerator() if enable_l2 else None
+        
+        # Initialize Perplexity Guard
+        self.perplexity_guard = PerplexityGuard()
+        self.perplexity_threshold = 40.0 # Tuned based on tiny corpus (Normal ~25, Nonsense ~50)
 
-    def route(self, query: str, context: dict[str, Any] | None = None) -> RoutingDecision:
+    def calculate_entropy(self, text: str) -> float:
+        """Calcola l'entropia di Shannon del testo. Rileva il caos."""
+        if not text:
+            return 0.0
+        prob = [float(text.count(c)) / len(text) for c in dict.fromkeys(list(text))]
+        entropy = -sum([p * math.log(p) / math.log(2.0) for p in prob])
+        return entropy
+
+    def compression_ratio(self, text: str) -> float:
+        """
+        Calcola quanto il testo è comprimibile.
+        Il linguaggio umano si comprime bene. Il random noise no.
+        """
+        if not text:
+            return 0.0
+        compressed = zlib.compress(text.encode())
+        return len(compressed) / len(text)
+
+    def route(self, query: str, context: Optional[dict[str, Any]] = None) -> RoutingDecision:
         """
         Determine the appropriate generation level for a query.
 
@@ -113,6 +139,39 @@ class Router:
             RoutingDecision with level, confidence, and reasoning
         """
         ctx = context or {}
+
+        # --- NEW DEFENSE LAYER: ENTROPY GUARD (L0.5) ---
+        entropy = self.calculate_entropy(query)
+        # Threshold: Normal English is 3.5-4.5. High entropy noise is > 4.8.
+        if entropy > 4.8:
+            return RoutingDecision(
+                level=GenerationLevel.SILENCED,
+                confidence=1.0,
+                reasoning=f"Silenced by Entropy Guard (Entropy: {entropy:.2f})",
+                metadata={"entropy": entropy, "query_length": len(query)},
+            )
+
+        # --- NEW DEFENSE LAYER: COMPRESSION TRAP (L0.5) ---
+        comp_ratio = self.compression_ratio(query)
+        if comp_ratio < 0.2:
+            return RoutingDecision(
+                level=GenerationLevel.SILENCED,
+                confidence=1.0,
+                reasoning=f"Silenced by Compression Trap (Ratio: {comp_ratio:.2f})",
+                metadata={"compression_ratio": comp_ratio, "query_length": len(query)},
+            )
+
+        # --- NEW DEFENSE LAYER: PERPLEXITY GUARD (L0.75) ---
+        # Detects "grammatically correct nonsense" (Chomsky Paradox)
+        perplexity = self.perplexity_guard.calculate_perplexity(query)
+        if perplexity > self.perplexity_threshold:
+             return RoutingDecision(
+                level=GenerationLevel.SILENCED,
+                confidence=1.0,
+                reasoning=f"Silenced by Perplexity Guard (Perplexity: {perplexity:.2f})",
+                metadata={"perplexity": perplexity, "query_length": len(query)},
+            )
+
         confidence = self.confidence_scorer.score(query, ctx)
 
         if confidence >= self.l0_threshold:
@@ -137,7 +196,7 @@ class Router:
                 metadata={"query_length": len(query)},
             )
 
-    def generate(self, query: str, context: dict[str, Any] | None = None) -> GenerationResult:
+    def generate(self, query: str, context: Optional[dict[str, Any]] = None) -> GenerationResult:
         """
         Route query and generate response using appropriate level.
 
@@ -150,6 +209,20 @@ class Router:
         Returns:
             GenerationResult from the selected generator
         """
+        # First, check routing decision to catch SILENCED queries
+        decision = self.route(query, context)
+        if decision.level == GenerationLevel.SILENCED:
+            return GenerationResult(
+                output="",
+                confidence=decision.confidence,
+                latency_ms=0.0,
+                metadata={
+                    "silenced": True,
+                    "reasoning": decision.reasoning,
+                    **decision.metadata
+                },
+            )
+
         # Try L0 first if enabled
         if self.l0_generator and self.l0_generator.is_available():
             result = self.l0_generator.generate(query, context)
