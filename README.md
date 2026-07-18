@@ -1,7 +1,7 @@
 # Silence 🤫
 
-[![CI](https://github.com/silence/silence/workflows/CI/badge.svg)](https://github.com/silence/silence/actions)
-[![codecov](https://codecov.io/gh/silence/silence/branch/main/graph/badge.svg)](https://codecov.io/gh/silence/silence)
+[![CI](https://github.com/fabriziosalmi/silence/workflows/CI/badge.svg)](https://github.com/fabriziosalmi/silence/actions)
+[![codecov](https://codecov.io/gh/fabriziosalmi/silence/branch/main/graph/badge.svg)](https://codecov.io/gh/fabriziosalmi/silence)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11+-blue.svg)](https://www.python.org/downloads/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
@@ -24,7 +24,7 @@ Silence applies the concept of "semantic zoom" (inspired by Google Maps, Unity, 
 
 ```bash
 # Clone the repository
-git clone https://github.com/silence/silence.git
+git clone https://github.com/fabriziosalmi/silence.git
 cd silence
 
 # Create virtual environment
@@ -219,8 +219,8 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 ## 📧 Contact
 
-- GitHub Issues: [https://github.com/silence/silence/issues](https://github.com/silence/silence/issues)
-- Discussions: [https://github.com/silence/silence/discussions](https://github.com/silence/silence/discussions)
+- GitHub Issues: [https://github.com/fabriziosalmi/silence/issues](https://github.com/fabriziosalmi/silence/issues)
+- Discussions: [https://github.com/fabriziosalmi/silence/discussions](https://github.com/fabriziosalmi/silence/discussions)
 
 ---
 
