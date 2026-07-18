@@ -1,13 +1,14 @@
 """WebSocket support for streaming responses."""
 
 import logging
-from typing import Any, Dict, Optional, Set, TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 if TYPE_CHECKING:
-    from fastapi import WebSocket
+    pass
 
 try:
     from fastapi import WebSocketDisconnect
+
     FASTAPI_AVAILABLE = True
 except ImportError:
     FASTAPI_AVAILABLE = False
@@ -21,10 +22,10 @@ class WebSocketManager:
 
     def __init__(self):
         """Initialize WebSocket manager."""
-        self.active_connections: Set[Any] = set()
-        self.connection_metadata: Dict[Any, dict] = {}
+        self.active_connections: set[Any] = set()
+        self.connection_metadata: dict[Any, dict] = {}
 
-    async def connect(self, websocket: Any, client_id: Optional[str] = None):
+    async def connect(self, websocket: Any, client_id: str | None = None):
         """Accept WebSocket connection.
 
         Args:
@@ -71,4 +72,3 @@ class WebSocketManager:
         """
         for connection in list(self.active_connections):
             await self.send_text(connection, message)
-

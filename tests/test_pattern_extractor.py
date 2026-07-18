@@ -32,7 +32,7 @@ class TestPatternExtractor:
                     query=f"How to use Python lists {i}",
                     level_used=GenerationLevel.L1,
                     silence_decision=None,
-                    response=f"Python lists are...",
+                    response="Python lists are...",
                     latency_ms=50.0,
                     timestamp=current_time + i,
                     confidence=0.9,
@@ -47,7 +47,7 @@ class TestPatternExtractor:
                     query=f"JavaScript async await example {i}",
                     level_used=GenerationLevel.L2,
                     silence_decision=None,
-                    response=f"Async/await is...",
+                    response="Async/await is...",
                     latency_ms=150.0,
                     timestamp=current_time + 10 + i,
                     confidence=0.8,
@@ -62,7 +62,7 @@ class TestPatternExtractor:
                     query=f"Git commit message best practices {i}",
                     level_used=GenerationLevel.L1,
                     silence_decision=None,
-                    response=f"Git commit messages should...",
+                    response="Git commit messages should...",
                     latency_ms=60.0,
                     timestamp=current_time + 20 + i,
                     confidence=0.85,
@@ -156,7 +156,16 @@ class TestPatternExtractor:
     def test_frequent_patterns_min_support(self, extractor: PatternExtractor) -> None:
         """Test that min_support filters patterns correctly."""
         logs = [
-            QueryLog(f"q{i}", f"Python tutorial {i}", GenerationLevel.L1, None, "resp", 50.0, time.time(), 0.9)
+            QueryLog(
+                f"q{i}",
+                f"Python tutorial {i}",
+                GenerationLevel.L1,
+                None,
+                "resp",
+                50.0,
+                time.time(),
+                0.9,
+            )
             for i in range(10)
         ]
 
@@ -248,19 +257,53 @@ class TestPatternExtractor:
         """Test that training data excludes queries without responses."""
         # Create logs with similar keywords to cluster together
         logs = [
-            QueryLog("q1", "python tutorial basics", GenerationLevel.L1, None, "response1", 50.0, time.time(), 0.9),
-            QueryLog("q2", "python tutorial guide", GenerationLevel.L1, None, None, 50.0, time.time(), 0.9),  # No response
-            QueryLog("q3", "python tutorial examples", GenerationLevel.L1, None, "response3", 50.0, time.time(), 0.9),
-            QueryLog("q4", "python tutorial help", GenerationLevel.L1, None, "response4", 50.0, time.time(), 0.9),
+            QueryLog(
+                "q1",
+                "python tutorial basics",
+                GenerationLevel.L1,
+                None,
+                "response1",
+                50.0,
+                time.time(),
+                0.9,
+            ),
+            QueryLog(
+                "q2",
+                "python tutorial guide",
+                GenerationLevel.L1,
+                None,
+                None,
+                50.0,
+                time.time(),
+                0.9,
+            ),  # No response
+            QueryLog(
+                "q3",
+                "python tutorial examples",
+                GenerationLevel.L1,
+                None,
+                "response3",
+                50.0,
+                time.time(),
+                0.9,
+            ),
+            QueryLog(
+                "q4",
+                "python tutorial help",
+                GenerationLevel.L1,
+                None,
+                "response4",
+                50.0,
+                time.time(),
+                0.9,
+            ),
         ]
 
         patterns = extractor.extract_patterns(logs, use_embeddings=False)
         training_data = extractor.get_distillation_training_data(patterns, logs)
 
         # Total samples should exclude q2 (no response)
-        total_with_responses = sum(
-            1 for p in training_data["patterns"] for s in p["samples"]
-        )
+        total_with_responses = sum(1 for p in training_data["patterns"] for s in p["samples"])
         # Should be 3 (q1, q3, q4) - q2 has no response
         assert total_with_responses == 3
 

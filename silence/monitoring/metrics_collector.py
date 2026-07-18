@@ -9,12 +9,11 @@ Collects various metrics:
 """
 
 import logging
-import time
 from collections import defaultdict
 from dataclasses import dataclass, field
-from datetime import datetime, timedelta
+from datetime import datetime
 from enum import Enum
-from typing import Any, Optional
+from typing import Any
 
 logger = logging.getLogger(__name__)
 
@@ -45,7 +44,7 @@ class MetricsCollector:
     def __init__(
         self,
         flush_interval_seconds: int = 60,
-        histogram_buckets: Optional[list[float]] = None,
+        histogram_buckets: list[float] | None = None,
     ):
         """Initialize metrics collector.
 
@@ -84,7 +83,7 @@ class MetricsCollector:
         self,
         name: str,
         value: float = 1.0,
-        labels: Optional[dict[str, str]] = None,
+        labels: dict[str, str] | None = None,
     ) -> None:
         """Increment a counter metric.
 
@@ -103,7 +102,7 @@ class MetricsCollector:
         self,
         name: str,
         value: float,
-        labels: Optional[dict[str, str]] = None,
+        labels: dict[str, str] | None = None,
     ) -> None:
         """Set a gauge metric value.
 
@@ -122,7 +121,7 @@ class MetricsCollector:
         self,
         name: str,
         value: float,
-        labels: Optional[dict[str, str]] = None,
+        labels: dict[str, str] | None = None,
     ) -> None:
         """Record a histogram observation.
 
@@ -137,7 +136,7 @@ class MetricsCollector:
         if labels:
             self._labels[key] = labels
 
-    def _make_key(self, name: str, labels: Optional[dict[str, str]]) -> str:
+    def _make_key(self, name: str, labels: dict[str, str] | None) -> str:
         """Create unique key for metric with labels.
 
         Args:
@@ -164,7 +163,7 @@ class MetricsCollector:
         """
         return self._counters.get(name, 0.0)
 
-    def get_gauge(self, name: str) -> Optional[float]:
+    def get_gauge(self, name: str) -> float | None:
         """Get current gauge value.
 
         Args:
@@ -178,7 +177,7 @@ class MetricsCollector:
     def get_histogram_percentiles(
         self,
         name: str,
-        percentiles: list[float] = [0.5, 0.9, 0.95, 0.99],
+        percentiles: list[float] | None = None,
     ) -> dict[float, float]:
         """Calculate percentiles from histogram.
 
@@ -189,9 +188,12 @@ class MetricsCollector:
         Returns:
             Dict mapping percentile to value
         """
+        if percentiles is None:
+            percentiles = [0.5, 0.9, 0.95, 0.99]
+
         values = self._histograms.get(name, [])
         if not values:
-            return {p: 0.0 for p in percentiles}
+            return dict.fromkeys(percentiles, 0.0)
 
         sorted_values = sorted(values)
         result = {}
@@ -289,7 +291,7 @@ class MetricsCollector:
             labels={"from": from_level, "to": to_level},
         )
 
-    def get_cache_hit_rate(self, level: Optional[str] = None) -> float:
+    def get_cache_hit_rate(self, level: str | None = None) -> float:
         """Calculate cache hit rate.
 
         Args:
@@ -317,22 +319,18 @@ class MetricsCollector:
         """
         totals = {}
         for key, count in self._counters.items():
-            if "queries_total" in key:
-                # Extract level from key like "queries_total{level=L0}"
-                if "level=" in key:
-                    level = key.split("level=")[1].rstrip("}")
-                    totals[level] = count
+            # Extract level from a key like "queries_total{level=L0}"
+            if "queries_total" in key and "level=" in key:
+                level = key.split("level=")[1].rstrip("}")
+                totals[level] = count
 
         total_queries = sum(totals.values())
         if total_queries == 0:
             return {}
 
-        return {
-            level: (count / total_queries) * 100
-            for level, count in totals.items()
-        }
+        return {level: (count / total_queries) * 100 for level, count in totals.items()}
 
-    def get_success_rate(self, level: Optional[str] = None) -> float:
+    def get_success_rate(self, level: str | None = None) -> float:
         """Calculate query success rate.
 
         Args:

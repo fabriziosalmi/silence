@@ -252,7 +252,10 @@ class ABTestManager:
                 p_value=1.0,
                 duration_seconds=time.time() - experiment["start_time"],
                 total_samples=sum(m.sample_count for m in metrics_dict.values()),
-                metadata={"status": "insufficient_samples", "min_required": self.min_samples_per_variant},
+                metadata={
+                    "status": "insufficient_samples",
+                    "min_required": self.min_samples_per_variant,
+                },
             )
 
         # Find best variant by metric
@@ -266,9 +269,7 @@ class ABTestManager:
             raise ValueError(f"Unknown metric: {metric}")
 
         # Statistical significance test (simplified t-test)
-        p_value, confidence = self._calculate_significance(
-            experiment_id, best_variant_id, metric
-        )
+        p_value, confidence = self._calculate_significance(experiment_id, best_variant_id, metric)
 
         return ExperimentResult(
             experiment_id=experiment_id,
@@ -305,7 +306,9 @@ class ABTestManager:
         if best_variant_id == control_variant_id:
             # Best is control, compare with second variant
             if len(experiment["variants"]) > 1:
-                control_data = self._variant_data[experiment_id][experiment["variants"][1].variant_id]
+                control_data = self._variant_data[experiment_id][
+                    experiment["variants"][1].variant_id
+                ]
             else:
                 return 1.0, 0.0
 
@@ -316,7 +319,9 @@ class ABTestManager:
         elif metric == "success_rate":
             # Convert to binary (1 for positive, 0 for negative/None)
             best_values = np.array([1 if d.get("feedback_positive") else 0 for d in best_data])
-            control_values = np.array([1 if d.get("feedback_positive") else 0 for d in control_data])
+            control_values = np.array(
+                [1 if d.get("feedback_positive") else 0 for d in control_data]
+            )
         else:
             return 1.0, 0.0
 
@@ -330,12 +335,12 @@ class ABTestManager:
             # Fallback: simple difference test
             best_mean = np.mean(best_values)
             control_mean = np.mean(control_values)
-            
+
             if metric == "latency":
                 improvement = (control_mean - best_mean) / control_mean if control_mean > 0 else 0
             else:
                 improvement = (best_mean - control_mean) / control_mean if control_mean > 0 else 0
-            
+
             # Simple heuristic: >10% improvement = confident
             if improvement > 0.1:
                 p_value = 0.01
@@ -361,7 +366,5 @@ class ABTestManager:
     def get_active_experiments(self) -> list[str]:
         """Get list of active experiment IDs."""
         return [
-            exp_id
-            for exp_id, exp in self._active_experiments.items()
-            if exp["status"] == "active"
+            exp_id for exp_id, exp in self._active_experiments.items() if exp["status"] == "active"
         ]

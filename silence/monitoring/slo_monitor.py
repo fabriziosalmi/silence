@@ -10,7 +10,6 @@ import logging
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 from enum import Enum
-from typing import Optional
 
 logger = logging.getLogger(__name__)
 
@@ -49,29 +48,35 @@ class SLOMonitor:
         self._violations: list[tuple[str, datetime, str]] = []
 
         # Default SLOs
-        self.add_slo(SLO(
-            name="p99_latency",
-            slo_type=SLOType.LATENCY,
-            target=1000.0,  # 1s in ms
-            window_minutes=60,
-            threshold=0.95,
-        ))
+        self.add_slo(
+            SLO(
+                name="p99_latency",
+                slo_type=SLOType.LATENCY,
+                target=1000.0,  # 1s in ms
+                window_minutes=60,
+                threshold=0.95,
+            )
+        )
 
-        self.add_slo(SLO(
-            name="availability",
-            slo_type=SLOType.AVAILABILITY,
-            target=99.9,  # 99.9% uptime
-            window_minutes=60,
-            threshold=0.99,
-        ))
+        self.add_slo(
+            SLO(
+                name="availability",
+                slo_type=SLOType.AVAILABILITY,
+                target=99.9,  # 99.9% uptime
+                window_minutes=60,
+                threshold=0.99,
+            )
+        )
 
-        self.add_slo(SLO(
-            name="error_rate",
-            slo_type=SLOType.ERROR_RATE,
-            target=0.1,  # <0.1% errors
-            window_minutes=60,
-            threshold=0.95,
-        ))
+        self.add_slo(
+            SLO(
+                name="error_rate",
+                slo_type=SLOType.ERROR_RATE,
+                target=0.1,  # <0.1% errors
+                window_minutes=60,
+                threshold=0.95,
+            )
+        )
 
         logger.info(f"Initialized SLOMonitor with {len(self._slos)} default SLOs")
 
@@ -187,11 +192,7 @@ class SLOMonitor:
             List of (slo_name, timestamp, message) tuples
         """
         cutoff = datetime.now() - timedelta(hours=hours)
-        return [
-            (name, ts, msg)
-            for name, ts, msg in self._violations
-            if ts >= cutoff
-        ]
+        return [(name, ts, msg) for name, ts, msg in self._violations if ts >= cutoff]
 
     def get_slo_status(self) -> dict[str, dict[str, any]]:
         """Get status of all SLOs.

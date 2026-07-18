@@ -11,7 +11,6 @@ import logging
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 from pathlib import Path
-from typing import Optional
 
 logger = logging.getLogger(__name__)
 
@@ -45,8 +44,8 @@ class CursorTracker:
             focus_threshold_ms: Min duration to consider a position "focused"
         """
         self.focus_threshold_ms = focus_threshold_ms
-        self._current_position: Optional[CursorPosition] = None
-        self._last_update: Optional[datetime] = None
+        self._current_position: CursorPosition | None = None
+        self._last_update: datetime | None = None
         self._position_history: list[CursorEvent] = []
         self._focus_areas: dict[str, float] = {}  # file -> total focus time (ms)
 
@@ -91,9 +90,7 @@ class CursorTracker:
             # Update focus areas
             file_key = str(self._current_position.file_path)
             if duration_ms >= self.focus_threshold_ms:
-                self._focus_areas[file_key] = (
-                    self._focus_areas.get(file_key, 0.0) + duration_ms
-                )
+                self._focus_areas[file_key] = self._focus_areas.get(file_key, 0.0) + duration_ms
 
         # Update current position
         self._current_position = CursorPosition(
@@ -142,7 +139,7 @@ class CursorTracker:
 
         return "scroll"
 
-    def get_current_file(self) -> Optional[Path]:
+    def get_current_file(self) -> Path | None:
         """Get currently focused file.
 
         Returns:
@@ -252,10 +249,12 @@ class CursorTracker:
         line_focus: dict[int, float] = {}
 
         for event in self._position_history:
-            if str(event.position.file_path) == file_key:
-                if event.duration_ms >= self.focus_threshold_ms:
-                    line = event.position.line
-                    line_focus[line] = line_focus.get(line, 0.0) + event.duration_ms
+            if (
+                str(event.position.file_path) == file_key
+                and event.duration_ms >= self.focus_threshold_ms
+            ):
+                line = event.position.line
+                line_focus[line] = line_focus.get(line, 0.0) + event.duration_ms
 
         return line_focus
 
@@ -282,15 +281,9 @@ class CursorTracker:
             "avg_duration_ms": avg_duration,
             "total_focus_time_ms": sum(self._focus_areas.values()),
             "unique_files": len(self._focus_areas),
-            "hover_count": sum(
-                1 for e in self._position_history if e.event_type == "hover"
-            ),
-            "edit_count": sum(
-                1 for e in self._position_history if e.event_type == "edit"
-            ),
-            "jump_count": sum(
-                1 for e in self._position_history if e.event_type == "jump"
-            ),
+            "hover_count": sum(1 for e in self._position_history if e.event_type == "hover"),
+            "edit_count": sum(1 for e in self._position_history if e.event_type == "edit"),
+            "jump_count": sum(1 for e in self._position_history if e.event_type == "jump"),
         }
 
     def clear_history(self, keep_recent_minutes: int = 60) -> None:
@@ -306,10 +299,7 @@ class CursorTracker:
 
         # Keep only recent events
         self._position_history = [
-            e for e in self._position_history
-            if e.position.timestamp >= cutoff
+            e for e in self._position_history if e.position.timestamp >= cutoff
         ]
 
-        logger.info(
-            f"Cleared cursor history, kept {len(self._position_history)} recent events"
-        )
+        logger.info(f"Cleared cursor history, kept {len(self._position_history)} recent events")

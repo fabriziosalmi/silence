@@ -1,12 +1,11 @@
 """Tests for LearningLoop component."""
 
-import time
 from pathlib import Path
 
 import pytest
 
 from silence.core.silence_engine import SilenceType
-from silence.learning.loop import FeedbackType, GenerationLevel, LearningLoop, QueryLog, UserFeedback
+from silence.learning.loop import FeedbackType, GenerationLevel, LearningLoop
 
 
 class TestLearningLoop:
@@ -89,7 +88,9 @@ class TestLearningLoop:
         )
 
         loop.record_feedback(
-            query_id="q4", feedback_type=FeedbackType.EDITED, edited_response="AI is artificial intelligence"
+            query_id="q4",
+            feedback_type=FeedbackType.EDITED,
+            edited_response="AI is artificial intelligence",
         )
 
         feedback = loop.get_feedback(query_id="q4")

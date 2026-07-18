@@ -64,7 +64,7 @@ class IntentPredictor:
                 suggested_actions=[],
                 metadata={},
             )
-        
+
         # Store events for detectors
         self._events = events
 
@@ -200,11 +200,10 @@ class IntentPredictor:
     def _detect_debug_cycle(self, features: dict) -> IntentPrediction:
         """Detect debugging activity."""
         confidence = 0.0
-        
+
         # Count unique files for single-file detection
-        from pathlib import Path
         file_paths = {str(e.file_path) for e in self._events}
-        
+
         # Very rapid edits suggest trial-and-error
         if features["modified_count"] > 5:
             confidence += 0.6
@@ -252,10 +251,16 @@ class IntentPredictor:
     def _detect_new_feature(self, features: dict) -> IntentPrediction:
         """Detect new feature development."""
         confidence = 0.0
-        
+
         # Check if both test and impl files were CREATED (not just modified)
-        created_test = any(e.event_type == FileEventType.CREATED and "test" in str(e.file_path).lower() for e in self._events)
-        created_impl = any(e.event_type == FileEventType.CREATED and "test" not in str(e.file_path).lower() for e in self._events)
+        created_test = any(
+            e.event_type == FileEventType.CREATED and "test" in str(e.file_path).lower()
+            for e in self._events
+        )
+        created_impl = any(
+            e.event_type == FileEventType.CREATED and "test" not in str(e.file_path).lower()
+            for e in self._events
+        )
 
         # New files created
         if features["created_count"] > 0:

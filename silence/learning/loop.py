@@ -200,7 +200,9 @@ class LearningLoop:
             "total_with_feedback": total_with_feedback,
         }
 
-    def get_distillation_candidates(self, min_count: int = 100, min_accuracy: float = 0.9) -> list[dict[str, Any]]:
+    def get_distillation_candidates(
+        self, min_count: int = 100, min_accuracy: float = 0.9
+    ) -> list[dict[str, Any]]:
         """Identify query patterns suitable for distillation.
 
         Args:

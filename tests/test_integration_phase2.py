@@ -23,9 +23,7 @@ class TestProactiveSystemIntegration:
     """Integration tests for proactive system components."""
 
     @pytest.mark.asyncio
-    async def test_file_change_triggers_intent_prediction(
-        self, tmp_path: Path
-    ) -> None:
+    async def test_file_change_triggers_intent_prediction(self, tmp_path: Path) -> None:
         """Test that file changes trigger intent prediction."""
         predictor = IntentPredictor()
 
@@ -44,9 +42,7 @@ class TestProactiveSystemIntegration:
         assert prediction.intent_type in IntentType
 
     @pytest.mark.asyncio
-    async def test_intent_and_context_integration(
-        self, tmp_path: Path
-    ) -> None:
+    async def test_intent_and_context_integration(self, tmp_path: Path) -> None:
         """Test intent prediction with context aggregation."""
         predictor = IntentPredictor()
         aggregator = ContextAggregator(workspace_root=tmp_path)
@@ -110,6 +106,7 @@ class TestProactiveSystemIntegration:
             assert "Generated" in cached.response
             assert len(responses) > 0
 
+
 @pytest.mark.integration
 class TestLearningSystemIntegration:
     """Integration tests for learning system components."""
@@ -140,6 +137,7 @@ class TestLearningSystemIntegration:
         # Extract patterns directly from query list
         patterns = extractor.extract_patterns(queries)
         # Patterns may be empty for simple queries
+        assert isinstance(patterns, list)
 
         # Verify metrics
         metrics = loop.get_metrics()
@@ -164,16 +162,14 @@ class TestLearningSystemIntegration:
         status = engine.get_training_status()
         assert len(status) > 0
 
-        for pattern_id, info in status.items():
+        for _pattern_id, info in status.items():
             assert info["num_examples"] > 0
             assert info["avg_confidence"] >= 0.9
 
     @pytest.mark.asyncio
     async def test_distillation_workflow(self) -> None:
         """Test complete distillation workflow."""
-        engine = DistillationEngine(
-            min_examples=3, accuracy_threshold=0.85, auto_deploy=True
-        )
+        engine = DistillationEngine(min_examples=3, accuracy_threshold=0.85, auto_deploy=True)
 
         # Add sufficient training examples
         for i in range(5):
@@ -354,12 +350,11 @@ class TestEndToEndIntegration:
 
         # Extract patterns directly from queries
         patterns = extractor.extract_patterns([q for q, _ in queries])
+        assert isinstance(patterns, list)
 
         # Check distillation status
         status = distillation.get_training_status()
-        ready_patterns = [
-            pid for pid, info in status.items() if info["ready_for_training"]
-        ]
+        ready_patterns = [pid for pid, info in status.items() if info["ready_for_training"]]
 
         # Train if ready
         if ready_patterns:

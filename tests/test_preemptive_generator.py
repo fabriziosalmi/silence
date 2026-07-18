@@ -8,7 +8,6 @@ import pytest
 from silence.proactive.intent_predictor import IntentPrediction, IntentType
 from silence.proactive.preemptive_generator import (
     CachedResponse,
-    GenerationTask,
     PreemptiveGenerator,
 )
 
@@ -65,9 +64,7 @@ class TestPreemptiveGenerator:
         assert generator._generation_func is not None
 
     @pytest.mark.asyncio
-    async def test_handle_prediction_below_threshold(
-        self, generator: PreemptiveGenerator
-    ) -> None:
+    async def test_handle_prediction_below_threshold(self, generator: PreemptiveGenerator) -> None:
         """Test low confidence predictions are ignored."""
         prediction = IntentPrediction(
             intent_type=IntentType.UNKNOWN,
@@ -141,9 +138,7 @@ class TestPreemptiveGenerator:
         assert cached is None
 
     @pytest.mark.asyncio
-    async def test_cache_expiration(
-        self, generator: PreemptiveGenerator
-    ) -> None:
+    async def test_cache_expiration(self, generator: PreemptiveGenerator) -> None:
         """Test cache entries expire after TTL."""
         # Set very short TTL
         generator.cache_ttl = 0.1
@@ -170,9 +165,7 @@ class TestPreemptiveGenerator:
         assert cached is None
 
     @pytest.mark.asyncio
-    async def test_cache_size_limit(
-        self, generator: PreemptiveGenerator
-    ) -> None:
+    async def test_cache_size_limit(self, generator: PreemptiveGenerator) -> None:
         """Test cache evicts oldest when at capacity."""
         generator.max_cache_size = 3
         base_time = datetime.now()
@@ -183,7 +176,7 @@ class TestPreemptiveGenerator:
                 query=f"Query {i}",
                 response=f"Response {i}",
                 confidence=0.9,
-                generated_at=base_time - timedelta(seconds=4-i),  # 0 is oldest
+                generated_at=base_time - timedelta(seconds=4 - i),  # 0 is oldest
                 context={},
             )
             generator._add_to_cache(response)
@@ -199,9 +192,7 @@ class TestPreemptiveGenerator:
         assert "Query 3" in generator._cache
 
     @pytest.mark.asyncio
-    async def test_clear_cache_specific(
-        self, generator: PreemptiveGenerator
-    ) -> None:
+    async def test_clear_cache_specific(self, generator: PreemptiveGenerator) -> None:
         """Test clearing specific cache entry."""
         response = CachedResponse(
             query="Test query",
@@ -216,9 +207,7 @@ class TestPreemptiveGenerator:
         assert "Test query" not in generator._cache
 
     @pytest.mark.asyncio
-    async def test_clear_cache_all(
-        self, generator: PreemptiveGenerator
-    ) -> None:
+    async def test_clear_cache_all(self, generator: PreemptiveGenerator) -> None:
         """Test clearing all cache entries."""
         for i in range(3):
             response = CachedResponse(
@@ -234,9 +223,7 @@ class TestPreemptiveGenerator:
         assert len(generator._cache) == 0
 
     @pytest.mark.asyncio
-    async def test_cleanup_expired(
-        self, generator: PreemptiveGenerator
-    ) -> None:
+    async def test_cleanup_expired(self, generator: PreemptiveGenerator) -> None:
         """Test cleanup removes expired entries."""
         generator.cache_ttl = 1
 
@@ -265,9 +252,7 @@ class TestPreemptiveGenerator:
         assert "Old query" not in generator._cache
 
     @pytest.mark.asyncio
-    async def test_cache_stats(
-        self, generator: PreemptiveGenerator
-    ) -> None:
+    async def test_cache_stats(self, generator: PreemptiveGenerator) -> None:
         """Test cache statistics reporting."""
         # Empty cache
         stats = generator.get_cache_stats()
@@ -309,9 +294,7 @@ class TestPreemptiveGenerator:
         assert stats["queued"] + stats["active"] >= 0
 
     @pytest.mark.asyncio
-    async def test_concurrent_task_limit(
-        self, generator: PreemptiveGenerator
-    ) -> None:
+    async def test_concurrent_task_limit(self, generator: PreemptiveGenerator) -> None:
         """Test concurrent task limit is respected."""
         generator.set_generator(mock_generator)
         generator.max_concurrent_tasks = 2
@@ -337,9 +320,7 @@ class TestPreemptiveGenerator:
         assert stats["active"] <= 2
 
     @pytest.mark.asyncio
-    async def test_priority_ordering(
-        self, generator: PreemptiveGenerator
-    ) -> None:
+    async def test_priority_ordering(self, generator: PreemptiveGenerator) -> None:
         """Test tasks are processed by priority (confidence)."""
         generator.set_generator(mock_generator)
 
@@ -381,15 +362,15 @@ class TestPreemptiveGenerator:
         # Submit same prediction again
         initial_size = len(generator._cache)
         await generator.handle_prediction(query, sample_prediction)
+        # Cache should not grow for an already-cached prediction
+        assert len(generator._cache) == initial_size
 
         # Should not create new task (already cached)
         stats = generator.get_task_stats()
         assert stats["queued"] == 0
 
     @pytest.mark.asyncio
-    async def test_get_all_cached_queries(
-        self, generator: PreemptiveGenerator
-    ) -> None:
+    async def test_get_all_cached_queries(self, generator: PreemptiveGenerator) -> None:
         """Test retrieving all cached query strings."""
         queries = ["Query 1", "Query 2", "Query 3"]
 

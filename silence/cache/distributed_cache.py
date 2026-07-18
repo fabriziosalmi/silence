@@ -12,13 +12,13 @@ import hashlib
 import json
 import logging
 from dataclasses import dataclass
-from datetime import timedelta
-from typing import Any, Optional
+from typing import Any
 
 try:
     import redis
     from redis.cluster import RedisCluster
     from redis.exceptions import RedisError
+
     REDIS_AVAILABLE = True
 except ImportError:
     REDIS_AVAILABLE = False
@@ -35,9 +35,9 @@ class CacheEntry:
 
     key: str
     value: Any
-    ttl: Optional[int] = None  # seconds
+    ttl: int | None = None  # seconds
     level: str = "unknown"  # L0, L1, L2
-    query_hash: Optional[str] = None
+    query_hash: str | None = None
 
 
 class DistributedCache:
@@ -45,7 +45,7 @@ class DistributedCache:
 
     def __init__(
         self,
-        redis_nodes: Optional[list[dict[str, Any]]] = None,
+        redis_nodes: list[dict[str, Any]] | None = None,
         default_ttl: int = 3600,  # 1 hour
         max_connections: int = 50,
         socket_timeout: float = 5.0,
@@ -140,8 +140,8 @@ class DistributedCache:
         if len(self.clients) == 1:
             return self.clients[0]
 
-        # Consistent hashing using MD5
-        hash_value = int(hashlib.md5(key.encode()).hexdigest(), 16)
+        # Consistent hashing using MD5 (shard selection only, not security-sensitive)
+        hash_value = int(hashlib.md5(key.encode(), usedforsecurity=False).hexdigest(), 16)
         shard_index = hash_value % len(self.clients)
         return self.clients[shard_index]
 
@@ -167,7 +167,7 @@ class DistributedCache:
         """
         return json.loads(data.decode("utf-8"))
 
-    def get(self, key: str) -> Optional[Any]:
+    def get(self, key: str) -> Any | None:
         """Get value from cache.
 
         Args:
@@ -198,7 +198,7 @@ class DistributedCache:
         self,
         key: str,
         value: Any,
-        ttl: Optional[int] = None,
+        ttl: int | None = None,
         nx: bool = False,
         xx: bool = False,
     ) -> bool:
@@ -272,7 +272,7 @@ class DistributedCache:
             logger.error(f"Redis error on exists({key}): {e}")
             return False
 
-    def get_ttl(self, key: str) -> Optional[int]:
+    def get_ttl(self, key: str) -> int | None:
         """Get remaining TTL for key.
 
         Args:
@@ -296,7 +296,7 @@ class DistributedCache:
             logger.error(f"Redis error on get_ttl({key}): {e}")
             return None
 
-    def increment(self, key: str, amount: int = 1) -> Optional[int]:
+    def increment(self, key: str, amount: int = 1) -> int | None:
         """Atomically increment a counter.
 
         Args:
@@ -339,7 +339,7 @@ class DistributedCache:
         for shard, shard_key_list in shard_keys.items():
             try:
                 values = shard.mget(shard_key_list)
-                for key, value in zip(shard_key_list, values):
+                for key, value in zip(shard_key_list, values, strict=False):
                     if value is not None:
                         results[key] = self._deserialize(value)
                         self._stats["hits"] += 1
@@ -377,9 +377,7 @@ class DistributedCache:
             Dict with hit/miss ratios, error counts, etc.
         """
         total_requests = self._stats["hits"] + self._stats["misses"]
-        hit_rate = (
-            self._stats["hits"] / total_requests if total_requests > 0 else 0.0
-        )
+        hit_rate = self._stats["hits"] / total_requests if total_requests > 0 else 0.0
 
         return {
             **self._stats,

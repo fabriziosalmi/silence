@@ -6,7 +6,6 @@ Implements token bucket algorithm for rate limiting.
 import logging
 import time
 from dataclasses import dataclass
-from typing import Optional
 
 logger = logging.getLogger(__name__)
 
@@ -23,7 +22,7 @@ class RateLimitConfig:
 class RateLimiter:
     """Token bucket rate limiter."""
 
-    def __init__(self, config: Optional[RateLimitConfig] = None):
+    def __init__(self, config: RateLimitConfig | None = None):
         """Initialize rate limiter.
 
         Args:
@@ -90,7 +89,7 @@ class RateLimiter:
         self,
         key: str = "default",
         tokens: float = 1.0,
-        timeout: Optional[float] = None,
+        timeout: float | None = None,
     ) -> bool:
         """Wait until tokens available, then acquire.
 
@@ -117,7 +116,7 @@ class RateLimiter:
                 # Wait a bit before retrying
                 time.sleep(0.01)  # 10ms
 
-    def reset(self, key: Optional[str] = None) -> None:
+    def reset(self, key: str | None = None) -> None:
         """Reset rate limiter state.
 
         Args:
@@ -137,9 +136,7 @@ class RateLimiter:
     def get_stats(self) -> dict:
         """Get rate limiter statistics."""
         blocked_rate = (
-            self._blocked_requests / self._total_requests
-            if self._total_requests > 0
-            else 0.0
+            self._blocked_requests / self._total_requests if self._total_requests > 0 else 0.0
         )
 
         return {

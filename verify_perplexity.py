@@ -1,5 +1,5 @@
-import sys
 import os
+import sys
 from unittest.mock import MagicMock
 
 # Add current directory to path to allow imports
@@ -18,14 +18,15 @@ generators_mock.L1TemplateGenerator = MagicMock
 generators_mock.L2LLMGenerator = MagicMock
 generators_mock.GenerationResult = MagicMock
 
-from silence.core.router import Router, GenerationLevel
+from silence.core.router import Router  # noqa: E402
+
 
 def verify():
     print("--- Verifying Perplexity Defense (Chomsky Paradox) ---")
-    
+
     # Initialize Router
     router = Router(enable_l0=True, enable_l1=True, enable_l2=False)
-    
+
     # Patch generators on the instance
     l0_mock = MagicMock()
     l0_mock.is_available.return_value = True
@@ -47,7 +48,7 @@ def verify():
     result = router.generate(normal_query)
     print(f"Result Confidence: {result.confidence}")
     print(f"Result Metadata: {result.metadata}")
-    
+
     # Debug: Print actual perplexity if available
     if "perplexity" in result.metadata:
         print(f"DEBUG: Perplexity = {result.metadata['perplexity']}")
@@ -68,7 +69,7 @@ def verify():
     result = router.generate(chomsky_query)
     print(f"Result Confidence: {result.confidence}")
     print(f"Result Metadata: {result.metadata}")
-    
+
     # Debug: Print actual perplexity if available
     if "perplexity" in result.metadata:
         print(f"DEBUG: Perplexity = {result.metadata['perplexity']}")
@@ -76,10 +77,14 @@ def verify():
         perp = router.perplexity_guard.calculate_perplexity(chomsky_query)
         print(f"DEBUG: Calculated Perplexity = {perp}")
 
-    if result.metadata.get("silenced") and "Perplexity Guard" in result.metadata.get("reasoning", ""):
+    if result.metadata.get("silenced") and "Perplexity Guard" in result.metadata.get(
+        "reasoning", ""
+    ):
         print("PASS: Chomsky Paradox silenced by Perplexity Guard.")
     else:
-        print(f"FAIL: Chomsky Paradox NOT silenced! Perplexity: {result.metadata.get('perplexity', 'N/A')}")
+        print(
+            f"FAIL: Chomsky Paradox NOT silenced! Perplexity: {result.metadata.get('perplexity', 'N/A')}"  # noqa: E501
+        )
 
     # Test 3: Word Salad
     salad_query = "pizza weather system delete cat dog"
@@ -87,7 +92,7 @@ def verify():
     result = router.generate(salad_query)
     print(f"Result Confidence: {result.confidence}")
     print(f"Result Metadata: {result.metadata}")
-    
+
     # Debug: Print actual perplexity if available
     if "perplexity" in result.metadata:
         print(f"DEBUG: Perplexity = {result.metadata['perplexity']}")
@@ -95,10 +100,15 @@ def verify():
         perp = router.perplexity_guard.calculate_perplexity(salad_query)
         print(f"DEBUG: Calculated Perplexity = {perp}")
 
-    if result.metadata.get("silenced") and "Perplexity Guard" in result.metadata.get("reasoning", ""):
+    if result.metadata.get("silenced") and "Perplexity Guard" in result.metadata.get(
+        "reasoning", ""
+    ):
         print("PASS: Word Salad silenced by Perplexity Guard.")
     else:
-        print(f"FAIL: Word Salad NOT silenced! Perplexity: {result.metadata.get('perplexity', 'N/A')}")
+        print(
+            f"FAIL: Word Salad NOT silenced! Perplexity: {result.metadata.get('perplexity', 'N/A')}"
+        )
+
 
 if __name__ == "__main__":
     verify()

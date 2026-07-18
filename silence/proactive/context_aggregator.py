@@ -8,7 +8,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
-from silence.proactive.intent_predictor import IntentPrediction, IntentType
+from silence.proactive.intent_predictor import IntentPrediction
 from silence.proactive.observers.file_watcher import FileEvent
 
 
@@ -155,7 +155,11 @@ class ContextAggregator:
                 text=True,
                 timeout=1,
             )
-            uncommitted_changes = len(result.stdout.strip().split("\n")) if result.returncode == 0 and result.stdout.strip() else 0
+            uncommitted_changes = (
+                len(result.stdout.strip().split("\n"))
+                if result.returncode == 0 and result.stdout.strip()
+                else 0
+            )
 
             # Get recent commits (last 3)
             result = subprocess.run(
@@ -166,7 +170,9 @@ class ContextAggregator:
                 timeout=1,
             )
             recent_commits = (
-                [line.strip() for line in result.stdout.strip().split("\n")] if result.returncode == 0 and result.stdout.strip() else []
+                [line.strip() for line in result.stdout.strip().split("\n")]
+                if result.returncode == 0 and result.stdout.strip()
+                else []
             )
 
             return {
@@ -208,13 +214,16 @@ class ContextAggregator:
         test_count = sum(1 for e in file_events if "test" in str(e.file_path).lower())
         doc_count = sum(1 for e in file_events if e.file_path.suffix in {".md", ".rst", ".txt"})
         config_count = sum(
-            1 for e in file_events if e.file_path.suffix in {".json", ".yaml", ".yml", ".toml", ".ini", ".cfg"}
+            1
+            for e in file_events
+            if e.file_path.suffix in {".json", ".yaml", ".yml", ".toml", ".ini", ".cfg"}
         )
         # Code files (excluding tests)
         code_count = sum(
             1
             for e in file_events
-            if e.file_path.suffix in {".py", ".js", ".ts", ".java", ".cpp"} and "test" not in str(e.file_path).lower()
+            if e.file_path.suffix in {".py", ".js", ".ts", ".java", ".cpp"}
+            and "test" not in str(e.file_path).lower()
         )
 
         # Determine primary focus

@@ -6,8 +6,9 @@ Provides decorator and function for retrying failed operations.
 import logging
 import random
 import time
+from collections.abc import Callable
 from dataclasses import dataclass
-from typing import Callable, Optional, Type, TypeVar
+from typing import TypeVar
 
 logger = logging.getLogger(__name__)
 
@@ -28,7 +29,7 @@ class RetryPolicy:
 
 def retry_with_backoff(
     func: Callable[..., T],
-    policy: Optional[RetryPolicy] = None,
+    policy: RetryPolicy | None = None,
     *args,
     **kwargs,
 ) -> T:
@@ -83,7 +84,7 @@ def retry_with_backoff(
     raise last_exception
 
 
-def retry_decorator(policy: Optional[RetryPolicy] = None):
+def retry_decorator(policy: RetryPolicy | None = None):
     """Decorator for retrying functions.
 
     Args:

@@ -16,7 +16,6 @@ from silence.core.generators import (
     L2LLMGenerator,
 )
 
-
 # ===== L0 DeterministicGenerator Tests =====
 
 
@@ -87,9 +86,7 @@ class TestL0DeterministicGenerator:
 
     def test_add_pattern_faq(self, l0_generator):
         """Test adding FAQ entry."""
-        l0_generator.add_pattern(
-            "what is testing", "Testing is important", "faq"
-        )
+        l0_generator.add_pattern("what is testing", "Testing is important", "faq")
         result = l0_generator.generate("what is testing")
         assert result.confidence > 0.9
         assert "Testing is important" in result.output

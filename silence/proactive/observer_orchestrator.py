@@ -13,10 +13,9 @@ from dataclasses import dataclass
 from datetime import datetime
 from enum import Enum
 from pathlib import Path
-from typing import Optional
 
 from .cursor_tracker import CursorTracker
-from .execution_monitor import ExecutionMonitor, ExecutionType, ExecutionStatus
+from .execution_monitor import ExecutionMonitor, ExecutionType
 from .file_watcher import FileWatcher
 from .git_monitor import GitMonitor
 from .time_contextualizer import TimeContextualizer, WorkPhase
@@ -40,15 +39,15 @@ class AggregatedContext:
 
     timestamp: datetime
     activity_level: ActivityLevel
-    current_file: Optional[Path]
-    current_branch: Optional[str]
-    git_intent: Optional[str]  # feat/fix/docs/etc
+    current_file: Path | None
+    current_branch: str | None
+    git_intent: str | None  # feat/fix/docs/etc
     cursor_pattern: str  # focused/exploring/editing/idle
-    work_phase: Optional[WorkPhase]
+    work_phase: WorkPhase | None
     build_status: str  # healthy/broken/unknown
     recent_failures: list[str]
     focus_areas: list[str]  # Top files user is focusing on
-    suggested_action: Optional[str]  # Proactive suggestion
+    suggested_action: str | None  # Proactive suggestion
     confidence: float  # 0.0-1.0
 
 
@@ -78,22 +77,22 @@ class ObserverOrchestrator:
         self.file_watcher = FileWatcher(watch_path=watch_path)
 
         # Initialize optional observers
-        self.git_monitor: Optional[GitMonitor] = None
+        self.git_monitor: GitMonitor | None = None
         if enable_git:
             try:
                 self.git_monitor = GitMonitor(repo_path=watch_path)
             except ValueError as e:
                 logger.warning(f"Git monitor disabled: {e}")
 
-        self.cursor_tracker: Optional[CursorTracker] = None
+        self.cursor_tracker: CursorTracker | None = None
         if enable_cursor:
             self.cursor_tracker = CursorTracker()
 
-        self.execution_monitor: Optional[ExecutionMonitor] = None
+        self.execution_monitor: ExecutionMonitor | None = None
         if enable_execution:
             self.execution_monitor = ExecutionMonitor()
 
-        self.time_contextualizer: Optional[TimeContextualizer] = None
+        self.time_contextualizer: TimeContextualizer | None = None
         if enable_time:
             self.time_contextualizer = TimeContextualizer()
 
@@ -181,9 +180,7 @@ class ObserverOrchestrator:
             current_branch = self.git_monitor.get_current_branch()
             git_events = self.git_monitor.check_for_changes()
             if git_events and git_events[-1].commit_message:
-                git_intent = self.git_monitor.get_commit_intent(
-                    git_events[-1].commit_message
-                )
+                git_intent = self.git_monitor.get_commit_intent(git_events[-1].commit_message)
 
         # Cursor context
         current_file = None
@@ -192,9 +189,7 @@ class ObserverOrchestrator:
         if self.cursor_tracker:
             current_file = self.cursor_tracker.get_current_file()
             cursor_pattern = self.cursor_tracker.get_movement_pattern()
-            focus_areas = [
-                path for path, _ in self.cursor_tracker.get_focused_areas(top_n=3)
-            ]
+            focus_areas = [path for path, _ in self.cursor_tracker.get_focused_areas(top_n=3)]
 
         # Execution context
         build_status = "unknown"
@@ -202,9 +197,7 @@ class ObserverOrchestrator:
         if self.execution_monitor:
             build_status = "broken" if self.execution_monitor.is_build_broken() else "healthy"
             failures = self.execution_monitor.get_recent_failures(count=3)
-            recent_failures = [
-                f.command for f in failures
-            ]
+            recent_failures = [f.command for f in failures]
 
         # Time context
         work_phase = None
@@ -247,7 +240,7 @@ class ObserverOrchestrator:
         self,
         file_activity: int,
         cursor_pattern: str,
-        work_phase: Optional[WorkPhase],
+        work_phase: WorkPhase | None,
     ) -> ActivityLevel:
         """Calculate overall activity level.
 
@@ -301,9 +294,9 @@ class ObserverOrchestrator:
         activity_level: ActivityLevel,
         build_status: str,
         cursor_pattern: str,
-        work_phase: Optional[WorkPhase],
-        git_intent: Optional[str],
-    ) -> tuple[Optional[str], float]:
+        work_phase: WorkPhase | None,
+        git_intent: str | None,
+    ) -> tuple[str | None, float]:
         """Suggest proactive action based on context.
 
         Args:

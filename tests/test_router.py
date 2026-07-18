@@ -12,9 +12,18 @@ class TestRouter:
 
     @pytest.fixture
     def router(self) -> Router:
-        """Create a Router instance for testing."""
-        with patch('silence.core.router.SentenceTransformer'):
-            return Router(l0_threshold=0.8, l1_threshold=0.6)
+        """Create a Router instance for testing.
+
+        The pre-routing guards (entropy / compression / perplexity) run before
+        confidence scoring and would short-circuit to SILENCED. They are neutralized
+        here so these tests exercise the confidence -> level routing logic in isolation.
+        """
+        with patch("silence.core.router.SentenceTransformer"):
+            router = Router(l0_threshold=0.8, l1_threshold=0.6)
+        router.calculate_entropy = lambda text: 0.0
+        router.compression_ratio = lambda text: 1.0
+        router.perplexity_guard.calculate_perplexity = lambda text: 0.0
+        return router
 
     def test_router_initialization(self, router: Router) -> None:
         """Test that router initializes correctly."""

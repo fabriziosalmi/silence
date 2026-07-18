@@ -1,7 +1,5 @@
 """Tests for ABTestManager component."""
 
-import time
-
 import pytest
 
 from silence.learning.loop import GenerationLevel
@@ -9,7 +7,6 @@ from silence.testing.ab_manager import (
     ABTestManager,
     ExperimentResult,
     ExperimentVariant,
-    VariantMetrics,
     VariantType,
 )
 
@@ -179,7 +176,7 @@ class TestABTestManager:
         manager.create_experiment("exp1", sample_variants)
 
         # Record only a few samples (< min_samples_per_variant)
-        for i in range(5):
+        for _ in range(5):
             manager.record_result("exp1", "control", GenerationLevel.L1, 100.0, 0.9, True)
 
         result = manager.analyze_experiment("exp1")
@@ -215,15 +212,11 @@ class TestABTestManager:
 
         # Control: 40% success (lower)
         for i in range(15):
-            manager.record_result(
-                "exp1", "control", GenerationLevel.L1, 100.0, 0.9, i < 6
-            )
+            manager.record_result("exp1", "control", GenerationLevel.L1, 100.0, 0.9, i < 6)
 
         # L0 boost: 90% success (better, larger difference)
         for i in range(15):
-            manager.record_result(
-                "exp1", "l0_boost", GenerationLevel.L0, 100.0, 0.9, i < 14
-            )
+            manager.record_result("exp1", "l0_boost", GenerationLevel.L0, 100.0, 0.9, i < 14)
 
         result = manager.analyze_experiment("exp1", metric="success_rate")
 
@@ -239,7 +232,9 @@ class TestABTestManager:
         # Both variants: similar performance with slight variance
         for i in range(15):
             manager.record_result("exp1", "control", GenerationLevel.L1, 100.0 + i * 0.2, 0.9, True)
-            manager.record_result("exp1", "l0_boost", GenerationLevel.L1, 102.0 + i * 0.2, 0.9, True)
+            manager.record_result(
+                "exp1", "l0_boost", GenerationLevel.L1, 102.0 + i * 0.2, 0.9, True
+            )
 
         result = manager.analyze_experiment("exp1", metric="latency", significance_level=0.05)
 
@@ -289,7 +284,9 @@ class TestABTestManager:
         # Record sufficient samples with slight variance
         for i in range(15):
             manager.record_result("exp1", "control", GenerationLevel.L1, 100.0 + i * 0.4, 0.9, True)
-            manager.record_result("exp1", "l0_boost", GenerationLevel.L0, 50.0 + i * 0.25, 0.9, True)
+            manager.record_result(
+                "exp1", "l0_boost", GenerationLevel.L0, 50.0 + i * 0.25, 0.9, True
+            )
 
         result = manager.analyze_experiment("exp1")
 

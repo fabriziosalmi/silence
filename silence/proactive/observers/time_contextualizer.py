@@ -11,7 +11,6 @@ import logging
 from dataclasses import dataclass
 from datetime import datetime, time, timedelta
 from enum import Enum
-from typing import Optional
 
 logger = logging.getLogger(__name__)
 
@@ -71,7 +70,7 @@ class TimeContextualizer:
         self.session_timeout = timedelta(minutes=session_timeout_minutes)
         self.focus_duration = timedelta(minutes=focus_duration_minutes)
 
-        self._current_session: Optional[SessionInfo] = None
+        self._current_session: SessionInfo | None = None
         self._session_history: list[SessionInfo] = []
         self._activity_times: list[datetime] = []
 
@@ -152,7 +151,7 @@ class TimeContextualizer:
         else:
             return WorkPhase.FATIGUED
 
-    def get_time_context(self, dt: Optional[datetime] = None) -> TimeContext:
+    def get_time_context(self, dt: datetime | None = None) -> TimeContext:
         """Get time context for a datetime.
 
         Args:
@@ -182,7 +181,7 @@ class TimeContextualizer:
         else:
             return TimeContext.LATE_NIGHT
 
-    def get_current_session(self) -> Optional[SessionInfo]:
+    def get_current_session(self) -> SessionInfo | None:
         """Get current active session.
 
         Returns:
@@ -192,9 +191,7 @@ class TimeContextualizer:
             # Update duration before returning
             now = datetime.now()
             duration = now - self._current_session.start_time
-            self._current_session.total_duration_minutes = (
-                duration.total_seconds() / 60
-            )
+            self._current_session.total_duration_minutes = duration.total_seconds() / 60
 
         return self._current_session
 
@@ -304,9 +301,7 @@ class TimeContextualizer:
         return {
             "current_context": self.get_time_context().value,
             "in_session": current_session is not None,
-            "session_phase": (
-                current_session.current_phase.value if current_session else None
-            ),
+            "session_phase": (current_session.current_phase.value if current_session else None),
             "session_duration_min": (
                 current_session.total_duration_minutes if current_session else 0.0
             ),

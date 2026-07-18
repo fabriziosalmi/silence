@@ -8,11 +8,11 @@ for common query patterns while maintaining high accuracy.
 import asyncio
 import json
 from dataclasses import dataclass
-from datetime import datetime, timedelta
+from datetime import datetime
 from pathlib import Path
 from typing import Any
 
-from silence.learning.pattern_extractor import PatternExtractor, QueryPattern
+from silence.learning.pattern_extractor import PatternExtractor
 
 
 @dataclass
@@ -107,13 +107,9 @@ class DistillationEngine:
 
         # Extract patterns to group similar queries
         patterns = self._pattern_extractor.extract_patterns([query])
-        if patterns:
-            pattern_id = f"pattern_{patterns[0].cluster_id}"
-        else:
-            # Fallback: use simple hash-based grouping for single queries
-            # Group all examples together as default pattern
-            pattern_id = "pattern_default"
-            
+        # Group by extracted pattern; fall back to a shared default bucket
+        pattern_id = f"pattern_{patterns[0].cluster_id}" if patterns else "pattern_default"
+
         if pattern_id not in self._training_examples:
             self._training_examples[pattern_id] = []
         self._training_examples[pattern_id].append(example)
@@ -131,8 +127,7 @@ class DistillationEngine:
                 "num_examples": len(examples),
                 "min_required": self.min_examples,
                 "ready_for_training": ready,
-                "avg_confidence": sum(e.confidence for e in examples)
-                / len(examples),
+                "avg_confidence": sum(e.confidence for e in examples) / len(examples),
                 "oldest_example": min(e.timestamp for e in examples),
                 "newest_example": max(e.timestamp for e in examples),
             }
@@ -159,9 +154,8 @@ class DistillationEngine:
 
         start_time = asyncio.get_event_loop().time()
 
-        # Split data
+        # Split data (only the validation subset is used by the simulated evaluation)
         split_idx = int(len(examples) * (1 - self.validation_split))
-        train_examples = examples[:split_idx]
         val_examples = examples[split_idx:]
 
         # Simulate training (in real implementation, would call ML framework)
@@ -196,9 +190,7 @@ class DistillationEngine:
 
         return result
 
-    def _validate_model(
-        self, validation_examples: list[TrainingExample]
-    ) -> dict[str, float]:
+    def _validate_model(self, validation_examples: list[TrainingExample]) -> dict[str, float]:
         """Validate trained model against L2 outputs.
 
         Args:
@@ -233,9 +225,7 @@ class DistillationEngine:
             List of training results
         """
         status = self.get_training_status()
-        ready_patterns = [
-            pid for pid, info in status.items() if info["ready_for_training"]
-        ]
+        ready_patterns = [pid for pid, info in status.items() if info["ready_for_training"]]
 
         results = []
         for pattern_id in ready_patterns:
@@ -253,9 +243,7 @@ class DistillationEngine:
         """
         return self._deployed_models.copy()
 
-    def should_use_specialist(
-        self, query: str, min_confidence: float = 0.8
-    ) -> str | None:
+    def should_use_specialist(self, query: str, min_confidence: float = 0.8) -> str | None:
         """Check if a specialist model should be used for this query.
 
         Args:
@@ -279,9 +267,7 @@ class DistillationEngine:
 
         return None
 
-    def export_training_data(
-        self, pattern_id: str, output_path: Path
-    ) -> None:
+    def export_training_data(self, pattern_id: str, output_path: Path) -> None:
         """Export training data for external training.
 
         Args:

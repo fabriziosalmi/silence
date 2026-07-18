@@ -9,7 +9,7 @@ Provides:
 
 from .metrics_collector import MetricsCollector, MetricType
 from .prometheus_exporter import PrometheusExporter
-from .slo_monitor import SLOMonitor, SLO, SLOType
+from .slo_monitor import SLO, SLOMonitor, SLOType
 
 __all__ = [
     "MetricsCollector",

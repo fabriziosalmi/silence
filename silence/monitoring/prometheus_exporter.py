@@ -4,7 +4,6 @@ Exports metrics in Prometheus format for scraping.
 """
 
 import logging
-from typing import Optional
 
 logger = logging.getLogger(__name__)
 
@@ -109,7 +108,8 @@ class PrometheusExporter:
                         self.send_response(404)
                         self.end_headers()
 
-                def log_message(self, format, *args):
+                # `format` param name matches the BaseHTTPRequestHandler API
+                def log_message(self, format, *args):  # noqa: A002
                     # Suppress default logging
                     pass
 

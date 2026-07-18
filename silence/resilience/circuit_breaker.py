@@ -5,9 +5,10 @@ Prevents cascade failures by opening circuit after threshold failures.
 
 import logging
 import time
+from collections.abc import Callable
 from dataclasses import dataclass
 from enum import Enum
-from typing import Callable, Optional, TypeVar
+from typing import TypeVar
 
 logger = logging.getLogger(__name__)
 
@@ -35,7 +36,7 @@ class CircuitBreakerConfig:
 class CircuitBreaker:
     """Circuit breaker for preventing cascade failures."""
 
-    def __init__(self, config: Optional[CircuitBreakerConfig] = None):
+    def __init__(self, config: CircuitBreakerConfig | None = None):
         """Initialize circuit breaker.
 
         Args:
@@ -45,7 +46,7 @@ class CircuitBreaker:
         self._state = CircuitState.CLOSED
         self._failure_count = 0
         self._success_count = 0
-        self._last_failure_time: Optional[float] = None
+        self._last_failure_time: float | None = None
 
         logger.info(
             f"Initialized CircuitBreaker "
@@ -85,7 +86,7 @@ class CircuitBreaker:
             self._on_success()
             return result
 
-        except self.config.expected_exceptions as e:
+        except self.config.expected_exceptions:
             self._on_failure()
             raise
 
@@ -111,9 +112,7 @@ class CircuitBreaker:
 
         elif self._failure_count >= self.config.failure_threshold:
             self._state = CircuitState.OPEN
-            logger.error(
-                f"Circuit breaker OPEN after {self._failure_count} failures"
-            )
+            logger.error(f"Circuit breaker OPEN after {self._failure_count} failures")
 
     def _should_attempt_reset(self) -> bool:
         """Check if enough time has passed to try half-open."""

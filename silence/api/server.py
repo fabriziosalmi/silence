@@ -5,13 +5,13 @@ REST API for Silence query execution and management.
 
 import logging
 import time
-from typing import Optional
 
 try:
     from fastapi import FastAPI, HTTPException, Request
     from fastapi.middleware.cors import CORSMiddleware
     from fastapi.responses import JSONResponse
     from pydantic import BaseModel
+
     FASTAPI_AVAILABLE = True
 except ImportError:
     FASTAPI_AVAILABLE = False
@@ -27,9 +27,9 @@ class QueryRequest(BaseModel):
     """Query request model."""
 
     query: str
-    context: Optional[dict] = None
-    max_level: Optional[str] = None  # L0/L1/L2
-    timeout_ms: Optional[float] = None
+    context: dict | None = None
+    max_level: str | None = None  # L0/L1/L2
+    timeout_ms: float | None = None
 
 
 class QueryResponse(BaseModel):
@@ -161,7 +161,7 @@ def create_app(
 
         except Exception as e:
             logger.error(f"Query execution failed: {e}")
-            raise HTTPException(status_code=500, detail=str(e))
+            raise HTTPException(status_code=500, detail=str(e)) from e
 
     @app.get("/api/stats")
     async def get_stats():
@@ -223,4 +223,5 @@ if __name__ == "__main__":
     import uvicorn
 
     app = create_app()
-    uvicorn.run(app, host="0.0.0.0", port=8000)
+    # Binds all interfaces intentionally for containerized deployment
+    uvicorn.run(app, host="0.0.0.0", port=8000)  # nosec B104

@@ -52,9 +52,7 @@ class TestFileWatcher:
         file_paths = [e.file_path.resolve() for e in events_received]
         assert test_file.resolve() in file_paths
 
-    def test_file_modification_detection(
-        self, watcher: FileWatcher, temp_dir: Path
-    ) -> None:
+    def test_file_modification_detection(self, watcher: FileWatcher, temp_dir: Path) -> None:
         """Test detection of file modification."""
         # Create file first
         test_file = temp_dir / "test.py"
@@ -74,9 +72,7 @@ class TestFileWatcher:
 
         # Should have received modification event
         assert len(events_received) > 0
-        modification_events = [
-            e for e in events_received if e.event_type == FileEventType.MODIFIED
-        ]
+        modification_events = [e for e in events_received if e.event_type == FileEventType.MODIFIED]
         assert len(modification_events) > 0
 
     def test_debouncing(self, watcher: FileWatcher, temp_dir: Path) -> None:
@@ -100,9 +96,7 @@ class TestFileWatcher:
         # Should have fewer events than writes due to debouncing
         assert len(events_received) < 5
 
-    def test_file_extension_filtering(
-        self, watcher: FileWatcher, temp_dir: Path
-    ) -> None:
+    def test_file_extension_filtering(self, watcher: FileWatcher, temp_dir: Path) -> None:
         """Test that only specified extensions are watched."""
         events_received: list[FileEvent] = []
         watcher.register_callback(lambda e: events_received.append(e))

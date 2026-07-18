@@ -11,7 +11,8 @@ Target latency: <500ms P95 (with int8 quantization)
 """
 
 import time
-from typing import Any, Iterator
+from collections.abc import Iterator
+from typing import Any
 
 import torch
 from transformers import (
@@ -21,7 +22,7 @@ from transformers import (
     TextIteratorStreamer,
 )
 
-from .base import Generator, GenerationResult
+from .base import GenerationResult, Generator
 
 
 class L2LLMGenerator(Generator):
@@ -71,9 +72,7 @@ class L2LLMGenerator(Generator):
         # Load model and tokenizer
         self._available = False
         try:
-            self.tokenizer = AutoTokenizer.from_pretrained(
-                model_name, trust_remote_code=True
-            )
+            self.tokenizer = AutoTokenizer.from_pretrained(model_name, trust_remote_code=True)
 
             if quantize and self.device == "cuda":
                 # Use bitsandbytes for int8 quantization (CUDA only)
@@ -104,9 +103,7 @@ class L2LLMGenerator(Generator):
             self._available = False
             self._load_error = str(e)
 
-    def generate(
-        self, query: str, context: dict[str, Any] | None = None
-    ) -> GenerationResult:
+    def generate(self, query: str, context: dict[str, Any] | None = None) -> GenerationResult:
         """
         Generate a response using the LLM.
 
@@ -135,7 +132,7 @@ class L2LLMGenerator(Generator):
         system_prompt = (
             context.get("system_prompt") if context else None
         ) or "You are a helpful AI assistant."
-        
+
         # Format as chat messages
         messages = [
             {"role": "system", "content": system_prompt},
@@ -165,7 +162,7 @@ class L2LLMGenerator(Generator):
         try:
             with torch.no_grad():
                 # Handle both dict-like and object-like tokenizer outputs
-                if hasattr(inputs, 'input_ids'):
+                if hasattr(inputs, "input_ids"):
                     # Object-like output (from transformers)
                     outputs = self.model.generate(
                         input_ids=inputs.input_ids,
@@ -225,9 +222,7 @@ class L2LLMGenerator(Generator):
                 },
             )
 
-    def generate_stream(
-        self, query: str, context: dict[str, Any] | None = None
-    ) -> Iterator[str]:
+    def generate_stream(self, query: str, context: dict[str, Any] | None = None) -> Iterator[str]:
         """
         Generate a response with streaming (token-by-token).
 
@@ -246,7 +241,7 @@ class L2LLMGenerator(Generator):
         system_prompt = (
             context.get("system_prompt") if context else None
         ) or "You are a helpful AI assistant."
-        
+
         messages = [
             {"role": "system", "content": system_prompt},
             {"role": "user", "content": query},
@@ -262,9 +257,7 @@ class L2LLMGenerator(Generator):
         inputs = self.tokenizer(prompt, return_tensors="pt").to(self.device)
 
         # Create streamer
-        streamer = TextIteratorStreamer(
-            self.tokenizer, skip_prompt=True, skip_special_tokens=True
-        )
+        streamer = TextIteratorStreamer(self.tokenizer, skip_prompt=True, skip_special_tokens=True)
 
         # Generate in separate thread (streamer requires this)
         import threading
@@ -283,8 +276,7 @@ class L2LLMGenerator(Generator):
         thread.start()
 
         # Yield tokens as they arrive
-        for text in streamer:
-            yield text
+        yield from streamer
 
         thread.join()
 

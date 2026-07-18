@@ -14,7 +14,6 @@ from dataclasses import dataclass
 from datetime import datetime
 from enum import Enum
 from pathlib import Path
-from typing import Optional
 
 logger = logging.getLogger(__name__)
 
@@ -39,12 +38,12 @@ class GitEvent:
     event_type: GitEventType
     timestamp: datetime
     branch: str
-    commit_hash: Optional[str] = None
-    commit_message: Optional[str] = None
+    commit_hash: str | None = None
+    commit_message: str | None = None
     files_changed: int = 0
     insertions: int = 0
     deletions: int = 0
-    author: Optional[str] = None
+    author: str | None = None
 
 
 class GitMonitor:
@@ -57,8 +56,8 @@ class GitMonitor:
             repo_path: Path to git repository
         """
         self.repo_path = Path(repo_path)
-        self._last_commit_hash: Optional[str] = None
-        self._last_branch: Optional[str] = None
+        self._last_commit_hash: str | None = None
+        self._last_branch: str | None = None
         self._events: list[GitEvent] = []
 
         # Validate git repo
@@ -96,7 +95,7 @@ class GitMonitor:
         """
         return self._run_git("rev-parse", "--abbrev-ref", "HEAD")
 
-    def get_last_commit(self) -> Optional[GitEvent]:
+    def get_last_commit(self) -> GitEvent | None:
         """Get last commit information.
 
         Returns:
@@ -187,11 +186,10 @@ class GitMonitor:
 
         # Check for new commits
         last_commit = self.get_last_commit()
-        if last_commit:
-            if self._last_commit_hash != last_commit.commit_hash:
-                events.append(last_commit)
-                self._last_commit_hash = last_commit.commit_hash
-                logger.info(f"New commit detected: {last_commit.commit_message}")
+        if last_commit and self._last_commit_hash != last_commit.commit_hash:
+            events.append(last_commit)
+            self._last_commit_hash = last_commit.commit_hash
+            logger.info(f"New commit detected: {last_commit.commit_message}")
 
         # Store events
         self._events.extend(events)
@@ -260,9 +258,9 @@ class GitMonitor:
         """
         cutoff = datetime.now().timestamp() - (hours * 3600)
         recent_commits = [
-            e for e in self._events
-            if e.event_type == GitEventType.COMMIT
-            and e.timestamp.timestamp() > cutoff
+            e
+            for e in self._events
+            if e.event_type == GitEventType.COMMIT and e.timestamp.timestamp() > cutoff
         ]
 
         return len(recent_commits) / hours if hours > 0 else 0.0

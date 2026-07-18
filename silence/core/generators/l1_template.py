@@ -15,7 +15,7 @@ from typing import Any
 
 from jinja2 import Environment, Template, TemplateSyntaxError
 
-from .base import Generator, GenerationResult
+from .base import GenerationResult, Generator
 
 
 class L1TemplateGenerator(Generator):
@@ -30,7 +30,9 @@ class L1TemplateGenerator(Generator):
     def __init__(self) -> None:
         """Initialize the L1 generator with Jinja2 environment."""
         self._available = True
-        self._env = Environment(autoescape=False)
+        # Templates render plain-text / code answers, not HTML. Autoescaping would
+        # corrupt code output and there is no HTML sink, so it is intentionally off.
+        self._env = Environment(autoescape=False)  # nosec B701
 
         # Template library: key -> (template_str, slot_schema)
         self._templates: dict[str, tuple[str, dict[str, type]]] = {
@@ -181,9 +183,7 @@ This is an advanced pattern. Make sure you understand the basics first.
                 # Log error but continue
                 self._compiled[key] = self._env.from_string(f"Template error: {e}")
 
-    def generate(
-        self, query: str, context: dict[str, Any] | None = None
-    ) -> GenerationResult:
+    def generate(self, query: str, context: dict[str, Any] | None = None) -> GenerationResult:
         """
         Generate a response using template rendering.
 
@@ -231,7 +231,7 @@ This is an advanced pattern. Make sure you understand the basics first.
             latency_ms = (time.perf_counter() - start_time) * 1000
 
             # Calculate confidence based on slot completeness
-            required_slots = sum(1 for k, v in schema.items() if v != str or k in slots)
+            required_slots = sum(1 for k, v in schema.items() if v is not str or k in slots)
             provided_slots = len(slots)
             confidence = min(0.85, 0.6 + (provided_slots / max(required_slots, 1)) * 0.25)
 
@@ -264,9 +264,7 @@ This is an advanced pattern. Make sure you understand the basics first.
         """Check if L1 generator is available."""
         return self._available
 
-    def add_template(
-        self, key: str, template_str: str, schema: dict[str, type]
-    ) -> None:
+    def add_template(self, key: str, template_str: str, schema: dict[str, type]) -> None:
         """
         Add a new template to the library.
 
@@ -280,7 +278,7 @@ This is an advanced pattern. Make sure you understand the basics first.
             self._templates[key] = (template_str, schema)
             self._compiled[key] = compiled
         except TemplateSyntaxError as e:
-            raise ValueError(f"Invalid template syntax: {e}")
+            raise ValueError(f"Invalid template syntax: {e}") from e
 
     def remove_template(self, key: str) -> bool:
         """
@@ -302,9 +300,7 @@ This is an advanced pattern. Make sure you understand the basics first.
         """Get list of available template keys."""
         return list(self._templates.keys())
 
-    def _validate_slots(
-        self, slots: dict[str, Any], schema: dict[str, type]
-    ) -> dict[str, Any]:
+    def _validate_slots(self, slots: dict[str, Any], schema: dict[str, type]) -> dict[str, Any]:
         """
         Validate slots against schema.
 
@@ -325,11 +321,11 @@ This is an advanced pattern. Make sure you understand the basics first.
             value = slots[slot_name]
 
             # Type checking
-            if expected_type == list and not isinstance(value, list):
+            if expected_type is list and not isinstance(value, list):
                 errors.append(f"Slot '{slot_name}' must be a list, got {type(value).__name__}")
-            elif expected_type == str and not isinstance(value, str):
+            elif expected_type is str and not isinstance(value, str):
                 errors.append(f"Slot '{slot_name}' must be a string, got {type(value).__name__}")
-            elif expected_type == dict and not isinstance(value, dict):
+            elif expected_type is dict and not isinstance(value, dict):
                 errors.append(f"Slot '{slot_name}' must be a dict, got {type(value).__name__}")
 
         return {"valid": len(errors) == 0, "errors": errors}

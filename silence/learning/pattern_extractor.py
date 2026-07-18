@@ -6,9 +6,7 @@ from collections import Counter, defaultdict
 from dataclasses import dataclass
 from typing import Any
 
-import numpy as np
-
-from silence.learning.loop import GenerationLevel, QueryLog
+from silence.learning.loop import QueryLog
 
 
 @dataclass
@@ -122,7 +120,7 @@ class PatternExtractor:
 
         # Group by cluster
         clusters: dict[int, list[QueryLog]] = defaultdict(list)
-        for log, label in zip(query_logs, cluster_labels):
+        for log, label in zip(query_logs, cluster_labels, strict=False):
             clusters[int(label)].append(log)
 
         # Create patterns
@@ -134,9 +132,7 @@ class PatternExtractor:
 
         return patterns
 
-    def _create_pattern_from_cluster(
-        self, cluster_id: int, logs: list[QueryLog]
-    ) -> QueryPattern:
+    def _create_pattern_from_cluster(self, cluster_id: int, logs: list[QueryLog]) -> QueryPattern:
         """Create QueryPattern from cluster of logs."""
         # Extract representative queries (up to 5)
         representative = [log.query for log in logs[:5]]

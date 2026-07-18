@@ -6,10 +6,10 @@ Monitors workspace file changes and emits events for intent prediction.
 
 import time
 from collections import defaultdict, deque
+from collections.abc import Callable
 from dataclasses import dataclass
 from enum import Enum
 from pathlib import Path
-from typing import Callable, Deque
 
 from watchdog.events import FileSystemEvent, FileSystemEventHandler
 from watchdog.observers import Observer
@@ -75,11 +75,11 @@ class FileWatcherEventHandler(FileSystemEventHandler):
     def _should_process(self, src_path: str) -> bool:
         """Check if file should be processed based on extension."""
         path = Path(src_path)
-        # Ignore hidden files and directories
-        if any(part.startswith(".") for part in path.parts):
-            # But allow .github, .vscode, etc
-            if not any(part in {".github", ".vscode"} for part in path.parts):
-                return False
+        # Ignore hidden files/directories, but allow .github, .vscode, etc.
+        if any(part.startswith(".") for part in path.parts) and not any(
+            part in {".github", ".vscode"} for part in path.parts
+        ):
+            return False
         # Check extension
         return path.suffix in self.file_extensions
 
@@ -118,16 +118,19 @@ class FileWatcherEventHandler(FileSystemEventHandler):
 
     def on_moved(self, event: FileSystemEvent) -> None:
         """Handle file/directory move/rename."""
-        if hasattr(event, "dest_path"):
-            if not event.is_directory and self._should_process(event.dest_path):
-                file_event = FileEvent(
-                    event_type=FileEventType.MOVED,
-                    file_path=Path(event.dest_path),
-                    timestamp=time.time(),
-                    is_directory=event.is_directory,
-                    metadata={"src_path": event.src_path},
-                )
-                self.callback(file_event)
+        if (
+            hasattr(event, "dest_path")
+            and not event.is_directory
+            and self._should_process(event.dest_path)
+        ):
+            file_event = FileEvent(
+                event_type=FileEventType.MOVED,
+                file_path=Path(event.dest_path),
+                timestamp=time.time(),
+                is_directory=event.is_directory,
+                metadata={"src_path": event.src_path},
+            )
+            self.callback(file_event)
 
 
 class FileWatcher:
@@ -159,7 +162,7 @@ class FileWatcher:
         self.window_size = window_size
 
         # Event storage
-        self.event_queue: Deque[FileEvent] = deque(maxlen=window_size)
+        self.event_queue: deque[FileEvent] = deque(maxlen=window_size)
         self.recent_events: dict[Path, FileEvent] = {}
         self.event_counts: dict[FileEventType, int] = defaultdict(int)
 
@@ -186,10 +189,7 @@ class FileWatcher:
             time_diff = event.timestamp - last_event.timestamp
 
             # If same event type within debounce window, skip
-            if (
-                time_diff < self.debounce_seconds
-                and event.event_type == last_event.event_type
-            ):
+            if time_diff < self.debounce_seconds and event.event_type == last_event.event_type:
                 return
 
         # Store event

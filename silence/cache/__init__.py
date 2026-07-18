@@ -1,7 +1,7 @@
 """Distributed cache layer for Silence."""
 
 try:
-    from .distributed_cache import DistributedCache, CacheEntry
+    from .distributed_cache import CacheEntry, DistributedCache
 
     __all__ = ["DistributedCache", "CacheEntry"]
 except ImportError:

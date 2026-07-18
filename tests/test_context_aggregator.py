@@ -1,7 +1,6 @@
 """Tests for ContextAggregator component."""
 
 import time
-from datetime import datetime
 from pathlib import Path
 from unittest.mock import Mock, patch
 
@@ -58,7 +57,10 @@ class TestContextAggregator:
         assert aggregator.workspace_root == tmp_path
 
     def test_aggregate_basic(
-        self, aggregator: ContextAggregator, sample_events: list[FileEvent], sample_intent: IntentPrediction
+        self,
+        aggregator: ContextAggregator,
+        sample_events: list[FileEvent],
+        sample_intent: IntentPrediction,
     ) -> None:
         """Test basic context aggregation."""
         context = aggregator.aggregate(sample_events, sample_intent, git_enabled=False)
@@ -68,7 +70,12 @@ class TestContextAggregator:
         assert context.predicted_intent == sample_intent
         assert context.confidence > 0.0
 
-    def test_time_context_morning(self, aggregator: ContextAggregator, sample_events: list[FileEvent], sample_intent: IntentPrediction) -> None:
+    def test_time_context_morning(
+        self,
+        aggregator: ContextAggregator,
+        sample_events: list[FileEvent],
+        sample_intent: IntentPrediction,
+    ) -> None:
         """Test morning time context."""
         with patch("silence.proactive.context_aggregator.datetime") as mock_datetime:
             mock_now = Mock()
@@ -84,7 +91,10 @@ class TestContextAggregator:
             assert context.day_of_week == "wednesday"
 
     def test_time_context_afternoon(
-        self, aggregator: ContextAggregator, sample_events: list[FileEvent], sample_intent: IntentPrediction
+        self,
+        aggregator: ContextAggregator,
+        sample_events: list[FileEvent],
+        sample_intent: IntentPrediction,
     ) -> None:
         """Test afternoon time context."""
         with patch("silence.proactive.context_aggregator.datetime") as mock_datetime:
@@ -100,7 +110,10 @@ class TestContextAggregator:
             assert context.work_hours is True
 
     def test_time_context_evening(
-        self, aggregator: ContextAggregator, sample_events: list[FileEvent], sample_intent: IntentPrediction
+        self,
+        aggregator: ContextAggregator,
+        sample_events: list[FileEvent],
+        sample_intent: IntentPrediction,
     ) -> None:
         """Test evening time context."""
         with patch("silence.proactive.context_aggregator.datetime") as mock_datetime:
@@ -116,7 +129,10 @@ class TestContextAggregator:
             assert context.work_hours is False
 
     def test_time_context_night(
-        self, aggregator: ContextAggregator, sample_events: list[FileEvent], sample_intent: IntentPrediction
+        self,
+        aggregator: ContextAggregator,
+        sample_events: list[FileEvent],
+        sample_intent: IntentPrediction,
     ) -> None:
         """Test night time context."""
         with patch("silence.proactive.context_aggregator.datetime") as mock_datetime:
@@ -132,7 +148,10 @@ class TestContextAggregator:
             assert context.work_hours is False
 
     def test_weekend_not_work_hours(
-        self, aggregator: ContextAggregator, sample_events: list[FileEvent], sample_intent: IntentPrediction
+        self,
+        aggregator: ContextAggregator,
+        sample_events: list[FileEvent],
+        sample_intent: IntentPrediction,
     ) -> None:
         """Test that weekend is not work hours."""
         with patch("silence.proactive.context_aggregator.datetime") as mock_datetime:
@@ -146,7 +165,9 @@ class TestContextAggregator:
 
             assert context.work_hours is False
 
-    def test_activity_level_low(self, aggregator: ContextAggregator, sample_intent: IntentPrediction) -> None:
+    def test_activity_level_low(
+        self, aggregator: ContextAggregator, sample_intent: IntentPrediction
+    ) -> None:
         """Test low activity level."""
         events = [
             FileEvent(FileEventType.MODIFIED, Path("file.py"), time.time()),
@@ -156,7 +177,9 @@ class TestContextAggregator:
 
         assert context.activity_level == "low"
 
-    def test_activity_level_medium(self, aggregator: ContextAggregator, sample_intent: IntentPrediction) -> None:
+    def test_activity_level_medium(
+        self, aggregator: ContextAggregator, sample_intent: IntentPrediction
+    ) -> None:
         """Test medium activity level."""
         events = [
             FileEvent(FileEventType.MODIFIED, Path(f"file{i}.py"), time.time()) for i in range(5)
@@ -166,7 +189,9 @@ class TestContextAggregator:
 
         assert context.activity_level == "medium"
 
-    def test_activity_level_high(self, aggregator: ContextAggregator, sample_intent: IntentPrediction) -> None:
+    def test_activity_level_high(
+        self, aggregator: ContextAggregator, sample_intent: IntentPrediction
+    ) -> None:
         """Test high activity level."""
         events = [
             FileEvent(FileEventType.MODIFIED, Path(f"file{i}.py"), time.time()) for i in range(15)
@@ -176,7 +201,9 @@ class TestContextAggregator:
 
         assert context.activity_level == "high"
 
-    def test_focus_area_code(self, aggregator: ContextAggregator, sample_intent: IntentPrediction) -> None:
+    def test_focus_area_code(
+        self, aggregator: ContextAggregator, sample_intent: IntentPrediction
+    ) -> None:
         """Test code focus area detection."""
         events = [
             FileEvent(FileEventType.MODIFIED, Path("module1.py"), time.time()),
@@ -188,7 +215,9 @@ class TestContextAggregator:
 
         assert context.focus_area == "code"
 
-    def test_focus_area_tests(self, aggregator: ContextAggregator, sample_intent: IntentPrediction) -> None:
+    def test_focus_area_tests(
+        self, aggregator: ContextAggregator, sample_intent: IntentPrediction
+    ) -> None:
         """Test tests focus area detection."""
         events = [
             FileEvent(FileEventType.MODIFIED, Path("test_module1.py"), time.time()),
@@ -200,7 +229,9 @@ class TestContextAggregator:
 
         assert context.focus_area == "tests"
 
-    def test_focus_area_docs(self, aggregator: ContextAggregator, sample_intent: IntentPrediction) -> None:
+    def test_focus_area_docs(
+        self, aggregator: ContextAggregator, sample_intent: IntentPrediction
+    ) -> None:
         """Test docs focus area detection."""
         events = [
             FileEvent(FileEventType.MODIFIED, Path("README.md"), time.time()),
@@ -211,7 +242,9 @@ class TestContextAggregator:
 
         assert context.focus_area == "docs"
 
-    def test_focus_area_config(self, aggregator: ContextAggregator, sample_intent: IntentPrediction) -> None:
+    def test_focus_area_config(
+        self, aggregator: ContextAggregator, sample_intent: IntentPrediction
+    ) -> None:
         """Test config focus area detection."""
         events = [
             FileEvent(FileEventType.MODIFIED, Path("config.json"), time.time()),
@@ -253,7 +286,10 @@ class TestContextAggregator:
         assert context.confidence > sample_intent.confidence
 
     def test_git_context_disabled(
-        self, aggregator: ContextAggregator, sample_events: list[FileEvent], sample_intent: IntentPrediction
+        self,
+        aggregator: ContextAggregator,
+        sample_events: list[FileEvent],
+        sample_intent: IntentPrediction,
     ) -> None:
         """Test that git context is empty when disabled."""
         context = aggregator.aggregate(sample_events, sample_intent, git_enabled=False)
@@ -263,7 +299,10 @@ class TestContextAggregator:
         assert context.recent_commits == []
 
     def test_metadata_preservation(
-        self, aggregator: ContextAggregator, sample_events: list[FileEvent], sample_intent: IntentPrediction
+        self,
+        aggregator: ContextAggregator,
+        sample_events: list[FileEvent],
+        sample_intent: IntentPrediction,
     ) -> None:
         """Test that metadata is preserved."""
         context = aggregator.aggregate(sample_events, sample_intent, git_enabled=False)
@@ -273,7 +312,9 @@ class TestContextAggregator:
         assert "intent_confidence" in context.metadata
         assert context.metadata["intent_confidence"] == sample_intent.confidence
 
-    def test_empty_events(self, aggregator: ContextAggregator, sample_intent: IntentPrediction) -> None:
+    def test_empty_events(
+        self, aggregator: ContextAggregator, sample_intent: IntentPrediction
+    ) -> None:
         """Test aggregation with no events."""
         context = aggregator.aggregate([], sample_intent, git_enabled=False)
 

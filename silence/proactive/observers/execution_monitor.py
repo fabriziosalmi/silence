@@ -12,7 +12,6 @@ import re
 from dataclasses import dataclass
 from datetime import datetime
 from enum import Enum
-from typing import Optional
 
 logger = logging.getLogger(__name__)
 
@@ -140,9 +139,7 @@ class ExecutionMonitor:
         for error in error_messages:
             # Normalize error message (remove line numbers, file paths)
             normalized = self._normalize_error(error)
-            self._error_patterns[normalized] = (
-                self._error_patterns.get(normalized, 0) + 1
-            )
+            self._error_patterns[normalized] = self._error_patterns.get(normalized, 0) + 1
 
         logger.info(
             f"Recorded {execution_type.value} execution: {status.value} "
@@ -237,7 +234,8 @@ class ExecutionMonitor:
             List of failed execution results
         """
         failures = [
-            r for r in reversed(self._history)
+            r
+            for r in reversed(self._history)
             if r.status in [ExecutionStatus.FAILURE, ExecutionStatus.ERROR]
         ]
         return failures[:count]
@@ -252,9 +250,7 @@ class ExecutionMonitor:
             List of (test_name, failure_count) tuples
         """
         flaky = [
-            (test, count)
-            for test, count in self._flaky_tests.items()
-            if count >= min_failures
+            (test, count) for test, count in self._flaky_tests.items() if count >= min_failures
         ]
         return sorted(flaky, key=lambda x: x[1], reverse=True)
 
@@ -276,8 +272,8 @@ class ExecutionMonitor:
 
     def get_success_rate(
         self,
-        execution_type: Optional[ExecutionType] = None,
-        last_n: Optional[int] = None,
+        execution_type: ExecutionType | None = None,
+        last_n: int | None = None,
     ) -> float:
         """Calculate success rate for executions.
 
@@ -301,7 +297,7 @@ class ExecutionMonitor:
 
     def get_avg_duration(
         self,
-        execution_type: Optional[ExecutionType] = None,
+        execution_type: ExecutionType | None = None,
     ) -> float:
         """Get average execution duration.
 
@@ -352,12 +348,12 @@ class ExecutionMonitor:
         first_half = recent[: window // 2]
         second_half = recent[window // 2 :]
 
-        first_rate = sum(
-            1 for r in first_half if r.status == ExecutionStatus.SUCCESS
-        ) / len(first_half)
-        second_rate = sum(
-            1 for r in second_half if r.status == ExecutionStatus.SUCCESS
-        ) / len(second_half)
+        first_rate = sum(1 for r in first_half if r.status == ExecutionStatus.SUCCESS) / len(
+            first_half
+        )
+        second_rate = sum(1 for r in second_half if r.status == ExecutionStatus.SUCCESS) / len(
+            second_half
+        )
 
         if second_rate > first_rate + 0.2:
             return "improving"

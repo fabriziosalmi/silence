@@ -18,11 +18,14 @@ def __getattr__(name: str) -> type:
     """Lazy loading of heavy modules."""
     if name == "Router":
         from silence.core.router import Router
+
         return Router
     elif name == "SilenceEngine":
         from silence.core.silence_engine import SilenceEngine
+
         return SilenceEngine
     elif name == "SilenceType":
         from silence.core.silence_engine import SilenceType
+
         return SilenceType
     raise AttributeError(f"module {__name__!r} has no attribute {name!r}")

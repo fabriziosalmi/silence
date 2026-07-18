@@ -109,9 +109,7 @@ class TestDistributedCache:
 
     def test_get_shard_multiple_nodes(self, mock_redis):
         """Test consistent hashing across multiple shards."""
-        nodes = [
-            {"host": f"redis{i}", "port": 6379} for i in range(3)
-        ]
+        nodes = [{"host": f"redis{i}", "port": 6379} for i in range(3)]
 
         cache = DistributedCache(redis_nodes=nodes, enable_sharding=True)
 
@@ -290,9 +288,7 @@ class TestDistributedCache:
 
     def test_get_many_multiple_shards(self, mock_redis):
         """Test get_many with multiple shards."""
-        nodes = [
-            {"host": f"redis{i}", "port": 6379} for i in range(3)
-        ]
+        nodes = [{"host": f"redis{i}", "port": 6379} for i in range(3)]
         cache = DistributedCache(redis_nodes=nodes, enable_sharding=True)
 
         # Mock mget for each shard
@@ -301,6 +297,7 @@ class TestDistributedCache:
 
         keys = [f"key_{i}" for i in range(10)]
         results = cache.get_many(keys)
+        assert results == {}
 
         # Should call mget on multiple shards
         called_shards = sum(1 for client in cache.clients if client.mget.called)
@@ -361,9 +358,7 @@ class TestDistributedCache:
 
     def test_health_check(self, mock_redis):
         """Test health check of Redis nodes."""
-        nodes = [
-            {"host": f"redis{i}", "port": 6379} for i in range(3)
-        ]
+        nodes = [{"host": f"redis{i}", "port": 6379} for i in range(3)]
         cache = DistributedCache(redis_nodes=nodes, enable_sharding=True)
 
         # All nodes healthy

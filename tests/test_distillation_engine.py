@@ -9,7 +9,6 @@ import pytest
 from silence.learning.distillation_engine import (
     DistillationEngine,
     DistillationResult,
-    TrainingExample,
 )
 
 
@@ -79,9 +78,7 @@ class TestDistillationEngine:
         assert status[pattern_id]["num_examples"] == 1
         assert status[pattern_id]["avg_confidence"] == 0.95
 
-    def test_low_confidence_examples_rejected(
-        self, engine: DistillationEngine
-    ) -> None:
+    def test_low_confidence_examples_rejected(self, engine: DistillationEngine) -> None:
         """Test low confidence examples are not stored."""
         engine.add_training_example(
             query="Unclear query",
@@ -133,9 +130,7 @@ class TestDistillationEngine:
         assert status[pattern_id]["num_examples"] >= 10
 
     @pytest.mark.asyncio
-    async def test_train_pattern_insufficient_examples(
-        self, engine: DistillationEngine
-    ) -> None:
+    async def test_train_pattern_insufficient_examples(self, engine: DistillationEngine) -> None:
         """Test training fails without enough examples."""
         engine.add_training_example(
             query="Test query",
@@ -150,9 +145,7 @@ class TestDistillationEngine:
         assert result is None
 
     @pytest.mark.asyncio
-    async def test_train_pattern_force(
-        self, engine: DistillationEngine
-    ) -> None:
+    async def test_train_pattern_force(self, engine: DistillationEngine) -> None:
         """Test forced training with insufficient examples."""
         for i in range(5):
             engine.add_training_example(
@@ -214,9 +207,7 @@ class TestDistillationEngine:
             assert pattern_id.startswith("pattern_")
 
     @pytest.mark.asyncio
-    async def test_no_deploy_low_accuracy(
-        self, engine: DistillationEngine
-    ) -> None:
+    async def test_no_deploy_low_accuracy(self, engine: DistillationEngine) -> None:
         """Test no deployment when accuracy is low."""
         # Add low-confidence examples (simulates low accuracy)
         for i in range(12):
@@ -275,7 +266,7 @@ class TestDistillationEngine:
 
         deployed = engine.get_deployed_models()
         # May have deployed models if accuracy was high enough
-        for pattern_id, result in deployed.items():
+        for _pattern_id, result in deployed.items():
             assert result.deployed is True
             assert result.accuracy >= 0.9
 
@@ -299,7 +290,7 @@ class TestDistillationEngine:
         asyncio.run(self._deploy_model(engine, sample_examples))
 
         deployed = engine.get_deployed_models()
-        
+
         if deployed:
             # Should recommend specialist if deployed and accurate
             pattern_id = list(deployed.keys())[0]
@@ -307,25 +298,19 @@ class TestDistillationEngine:
                 # Check that the deployed pattern is accessible
                 assert pattern_id in deployed
                 assert deployed[pattern_id].deployed is True
-                
+
                 # Should use specialist for similar query
                 # (Pattern matching may vary, so just verify logic)
-                result = engine.should_use_specialist(
-                    "How do I use async?", min_confidence=0.8
-                )
+                result = engine.should_use_specialist("How do I use async?", min_confidence=0.8)
                 # Result may be None or pattern_id depending on pattern matching
                 if result is not None:
                     assert result == pattern_id
         else:
             # No models deployed (accuracy too low)
-            result = engine.should_use_specialist(
-                "How do I use async?", min_confidence=0.8
-            )
+            result = engine.should_use_specialist("How do I use async?", min_confidence=0.8)
             assert result is None
 
-    def test_should_use_specialist_unknown_query(
-        self, engine: DistillationEngine
-    ) -> None:
+    def test_should_use_specialist_unknown_query(self, engine: DistillationEngine) -> None:
         """Test specialist recommendation for unknown query."""
         result = engine.should_use_specialist("Completely unrelated query")
         assert result is None

@@ -5,7 +5,13 @@ from silence.learning.distillation_engine import (
     DistillationResult,
     TrainingExample,
 )
-from silence.learning.loop import FeedbackType, GenerationLevel, LearningLoop, QueryLog, UserFeedback
+from silence.learning.loop import (
+    FeedbackType,
+    GenerationLevel,
+    LearningLoop,
+    QueryLog,
+    UserFeedback,
+)
 from silence.learning.pattern_extractor import FrequentPattern, PatternExtractor, QueryPattern
 
 __all__ = [

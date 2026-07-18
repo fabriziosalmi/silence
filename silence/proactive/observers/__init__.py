@@ -1,10 +1,10 @@
 """Proactive observers for detecting user patterns and context."""
 
-from .cursor_tracker import CursorTracker, CursorPosition, CursorEvent
-from .execution_monitor import ExecutionMonitor, ExecutionResult, ExecutionType, ExecutionStatus
-from .file_watcher import FileWatcher, FileEvent, FileEventType
-from .git_monitor import GitMonitor, GitEvent, GitEventType
-from .time_contextualizer import TimeContextualizer, TimeContext, WorkPhase, SessionInfo
+from .cursor_tracker import CursorEvent, CursorPosition, CursorTracker
+from .execution_monitor import ExecutionMonitor, ExecutionResult, ExecutionStatus, ExecutionType
+from .file_watcher import FileEvent, FileEventType, FileWatcher
+from .git_monitor import GitEvent, GitEventType, GitMonitor
+from .time_contextualizer import SessionInfo, TimeContext, TimeContextualizer, WorkPhase
 
 __all__ = [
     "FileWatcher",

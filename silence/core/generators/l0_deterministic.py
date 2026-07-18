@@ -14,7 +14,7 @@ import re
 import time
 from typing import Any
 
-from .base import Generator, GenerationResult
+from .base import GenerationResult, Generator
 
 
 class L0DeterministicGenerator(Generator):
@@ -91,9 +91,7 @@ class L0DeterministicGenerator(Generator):
             "what is rest": "REST (Representational State Transfer) is an architectural style for designing networked applications using HTTP requests to access and manipulate data.",
         }
 
-    def generate(
-        self, query: str, context: dict[str, Any] | None = None
-    ) -> GenerationResult:
+    def generate(self, query: str, context: dict[str, Any] | None = None) -> GenerationResult:
         """
         Generate a response using deterministic pattern matching.
 
@@ -224,9 +222,7 @@ class L0DeterministicGenerator(Generator):
         elif pattern_type == "regex":
             # Remove by pattern string match
             original_len = len(self._regex_patterns)
-            self._regex_patterns = [
-                (p, r) for p, r in self._regex_patterns if p.pattern != pattern
-            ]
+            self._regex_patterns = [(p, r) for p, r in self._regex_patterns if p.pattern != pattern]
             return len(self._regex_patterns) < original_len
 
         return False

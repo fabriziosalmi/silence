@@ -6,7 +6,7 @@ signals, enabling instant responses for predicted queries through caching.
 
 import asyncio
 from dataclasses import dataclass
-from datetime import datetime, timedelta
+from datetime import datetime
 from typing import Any
 
 from silence.proactive.intent_predictor import IntentPrediction
@@ -81,9 +81,7 @@ class PreemptiveGenerator:
         """
         self._generation_func = func
 
-    async def handle_prediction(
-        self, query: str, prediction: IntentPrediction
-    ) -> None:
+    async def handle_prediction(self, query: str, prediction: IntentPrediction) -> None:
         """Handle a new intent prediction.
 
         Args:
@@ -114,10 +112,7 @@ class PreemptiveGenerator:
 
     async def _process_queue(self) -> None:
         """Process pending tasks from queue."""
-        while (
-            len(self._active_tasks) < self.max_concurrent_tasks
-            and self._task_queue
-        ):
+        while len(self._active_tasks) < self.max_concurrent_tasks and self._task_queue:
             task = self._task_queue.pop(0)
             task.status = "running"
 
@@ -258,10 +253,7 @@ class PreemptiveGenerator:
         hit_rate = total_hits / total_accesses if total_accesses > 0 else 0.0
 
         now = datetime.now()
-        ages = [
-            (now - c.generated_at).total_seconds()
-            for c in self._cache.values()
-        ]
+        ages = [(now - c.generated_at).total_seconds() for c in self._cache.values()]
         avg_age = sum(ages) / len(ages) if ages else 0.0
 
         return {
