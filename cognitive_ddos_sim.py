@@ -8,6 +8,7 @@ import zlib
 class SilenceRouter:
     def __init__(self):
         self.l2_calls = 0
+        # slopless-disable-next-line VBC-007 -- simulated cost of hypothetical calls
         self.cost = 0.0
 
         # L0: Regole deterministiche (Blacklist banale)
@@ -43,6 +44,7 @@ class SilenceRouter:
 
         # STEP 3: L2 (FAILSAFE COSTOSO)
         self.l2_calls += 1
+        # slopless-disable-next-line VBC-940 -- simulated cost of hypothetical calls
         self.cost += 0.002  # Costo ipotetico per chiamata
         return "HANDLED_L2"
 
@@ -93,6 +95,7 @@ class SecureSilenceRouter(SilenceRouter):
 
         # STEP 3: L2 (Solo se passa tutti i gate)
         self.l2_calls += 1
+        # slopless-disable-next-line VBC-940 -- simulated cost of hypothetical calls
         self.cost += 0.002
         return "HANDLED_L2"
 
