@@ -125,15 +125,29 @@ jobs:
           python -m pip install --upgrade pip
           pip install -e ".[dev]"
 
+      # One result file at a fixed path: the action takes a path, not a glob,
+      # and --benchmark-autosave names its file after the commit and the time.
       - name: Run benchmarks
         run: |
-          pytest tests/ --benchmark-only --benchmark-autosave --no-cov
+          pytest tests/ --benchmark-only --benchmark-json=benchmark.json --no-cov
+
+      # The history lives in the Actions cache, not on a gh-pages branch: this
+      # repository has none, and without external-data-json-path the action
+      # switches to one. Each run saves a new entry; the newest is restored.
+      - name: Restore benchmark history
+        uses: actions/cache@v4
+        with:
+          path: ./cache
+          key: ${{ runner.os }}-benchmark-${{ github.run_id }}
+          restore-keys: |
+            ${{ runner.os }}-benchmark-
 
       - name: Store benchmark result
         uses: benchmark-action/github-action-benchmark@v1
         with:
           tool: 'pytest'
-          output-file-path: .benchmarks/Linux-CPython-3.11-64bit/0001_*.json
+          output-file-path: benchmark.json
+          external-data-json-path: ./cache/benchmark-data.json
           fail-on-alert: false
           auto-push: false
 
