@@ -40,7 +40,8 @@ jobs:
     name: Type Check (advisory)
     runs-on: ubuntu-latest
     # Advisory: mypy --strict has known gaps on this alpha; kept informative, not blocking.
-    continue-on-error: true
+    # continue-on-error sits on the mypy step, not on the job: on the job it kept
+    # the workflow green but still marked this check failed on every commit.
     steps:
       - uses: actions/checkout@v4
 
@@ -56,7 +57,21 @@ jobs:
           pip install -e .
 
       - name: Run mypy
-        run: mypy silence/ --strict --ignore-missing-imports
+        id: mypy
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          mypy silence/ --strict --ignore-missing-imports | tee mypy.txt
+
+      - name: Report the mypy result
+        env:
+          OUTCOME: ${{ steps.mypy.outcome }}
+        run: |
+          result="$(tail -n 1 mypy.txt)"
+          echo "mypy --strict (advisory): $result" >> "$GITHUB_STEP_SUMMARY"
+          if [ "$OUTCOME" != success ]; then
+            echo "::warning title=mypy --strict (advisory)::$result"
+          fi
 
   security:
     name: Security Scan
