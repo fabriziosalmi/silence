@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+type: software
+message: "If you use silence in research, benchmarks, or production documentation, please cite it as below."
+title: "silence"
+abstract: "Multi-level AI inference with semantic zoom: routes queries through deterministic, tiny-model and LLM tiers by complexity for cost-aware inference"
+authors:
+  - family-names: "Salmi"
+    given-names: "Fabrizio"
+    alias: "fabriziosalmi"
+repository-code: "https://github.com/fabriziosalmi/silence"
+url: "https://github.com/fabriziosalmi/silence"
+license: "MIT"
+keywords:
+  - "ai-inference"
+  - "cost-optimization"
+  - "llm"
+  - "llm-routing"
+  - "python"
+  - "semantic-zoom"
+  - "artificial-intelligence"
+  - "developer-tools"
+  - "open-source"
